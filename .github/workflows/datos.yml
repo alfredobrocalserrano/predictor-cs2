@@ -1,0 +1,57 @@
+name: Actualizar datos
+
+# Cada lunes descarga el dataset de Kaggle y las estadísticas de HLTV,
+# reentrena el modelo, regenera docs/data.json y anota los resultados
+# de las predicciones pendientes.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt kaggle
+      - name: Comprobar credenciales de Kaggle
+        run: |
+          if [ -z "$KAGGLE_API_TOKEN" ] && { [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; }; then
+            echo "::error::Faltan los secretos de Kaggle: KAGGLE_USERNAME y KAGGLE_KEY, o KAGGLE_API_TOKEN (ver README)."
+            exit 1
+          fi
+      - name: Descargar datos
+        run: |
+          mkdir -p data/raw data/hltv
+          kaggle datasets download ektarr/counter-strike-pro-matches -p data/raw --unzip
+          find data/raw -mindepth 2 -name '*.csv' -exec mv -t data/raw {} +
+          ls -la data/raw
+          for f in hltv_cs2_team_map_stats.csv hltv_valve_rankings.csv; do
+            curl -fsSL "https://raw.githubusercontent.com/StrandedPond/hltv_scraper/main/$f" -o "data/hltv/$f"
+          done
+      - name: Reentrenar y regenerar la web
+        run: ./actualizar.sh
+      - name: Anotar resultados del registro
+        run: python pipeline/registro.py settle
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          git diff --cached --quiet || git commit -m "Datos actualizados: $(date -u +%F)"
+          git pull --rebase origin main && git push

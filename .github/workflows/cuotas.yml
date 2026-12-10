@@ -1,0 +1,46 @@
+name: Cuotas y registro
+
+# Cada día descarga de OddsPapi las cuotas de ganador de los partidos de
+# las próximas 48 h y guarda la predicción del modelo antes del partido.
+# Plan gratuito: 250 peticiones/mes; cada ejecución usa como mucho 7.
+on:
+  schedule:
+    - cron: "23 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-writes
+  cancel-in-progress: false
+
+jobs:
+  cuotas:
+    runs-on: ubuntu-latest
+    env:
+      ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Comprobar la clave de OddsPapi
+        run: |
+          if [ -z "$ODDSPAPI_KEY" ]; then
+            echo "::error::Falta el secreto ODDSPAPI_KEY (ver README)."
+            exit 1
+          fi
+      - name: Descargar cuotas y registrar predicciones
+        run: |
+          python pipeline/odds.py
+          python pipeline/registro.py log
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          git diff --cached --quiet || git commit -m "Cuotas y registro: $(date -u +%F)"
+          git pull --rebase origin main && git push

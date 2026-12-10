@@ -136,7 +136,16 @@ for r in s24.itertuples():
     SER.append([r.datetime.strftime("%Y-%m-%d"), r.team1, r.team2, int(r.score1_match), int(r.score2_match),
                 eidx[r.tournament], int(r.bestOf) if pd.notna(r.bestOf) else 3, tiers.get(r.match_id, 3), mm])
 
+# player pool for stand-ins: anyone with 10+ maps seen in the last 400 days
+POOLP = []
+for pid, pp in pl["players"].items():
+    if pp["n"] >= 10 and (END - pd.Timestamp(pp["last"])).days <= 400:
+        POOLP.append([int(pid), pp["nick"], COUNTRY.get(int(pid), ""), round(st["player_elo"].get(pid, 1450.0), 1),
+                      round(pp["kpr"], 4), round(pp["dpr"], 4), round(pp["adr"], 2), round(pp["kast"], 2), pp["team"]])
+print("player pool:", len(POOLP))
+
 out = {
+    "pool_players": POOLP,
     "meta": {"data_end": END.strftime("%Y-%m-%d"), "built": pd.Timestamp.now().strftime("%Y-%m-%d"), "vrs_date": VRS_DATE,
              "pool": POOL, "test": model["test"],
              # figures from train_map.py / series_model.py / players.py runs (test window 2026-05-01 → data end)
