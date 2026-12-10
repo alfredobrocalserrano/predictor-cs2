@@ -4,289 +4,329 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Predictor CS2</title>
-<meta name="claude:search" content="Predictor personal de partidos profesionales de Counter-Strike 2 con aspecto de web de esports. Eliges dos equipos y el formato y muestra la probabilidad de ganar la serie, por qué, cuántos mapas se jugarán, el veto y el directo mapa a mapa, mercados de apuestas comparados con la cuota de tu casa, estadísticas esperadas de jugadores con suplentes, historial y la validación del modelo, organizado en pestañas.">
-<link rel="icon" href="data:,">
+<meta name="description" content="Quién gana, cuántos mapas se juegan, el veto y los jugadores de cualquier partido profesional de CS2, con mercados de apuestas comparados con tu casa.">
+<meta name="claude:search" content="Predictor personal de partidos profesionales de Counter-Strike 2 con aspecto de web de esports en tema oscuro. Eliges dos equipos y el formato y muestra la probabilidad de ganar la serie, por qué, cuántos mapas se jugarán, el veto y el directo mapa a mapa, una tabla de mapas, mercados de apuestas como en una casa de apuestas comparados con tu cuota, una tabla de jugadores con suplentes, historial y la validación del modelo, organizado en pestañas.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Predictor CS2">
+<meta property="og:title" content="Predictor CS2">
+<meta property="og:description" content="Quién gana, cuántos mapas se juegan, el veto y los jugadores de cualquier partido profesional de CS2.">
+<meta property="og:url" content="https://alfredobrocalserrano.github.io/predictor-cs2/">
+<meta property="og:image" content="https://alfredobrocalserrano.github.io/predictor-cs2/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Predictor CS2: probabilidades de partidos de Counter-Strike 2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1015">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('cs2theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
 <style>
-/* VOICE a polished esports pre-match centre, honest about its limits
-   IDEA the broadcast match card on top; below it, tabs like a match-centre app
-   PICTURE the face-off: crests, huge win percentages, the CT-blue/T-orange tug bar and the why-bars right under it
-   COLOUR deep broadcast slate header, white body, CT blue team A, T orange team B (darker orange for text)
-   TYPE Barlow Condensed 700 for names and figures + Barlow for text
-   LAYOUT header with controls and result, sticky tabs, one tab visible at a time; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1014);--ink:light-dark(#12151b,#eceef3);--mut:light-dark(#555c6b,#9ea6b4);--line:light-dark(#e1e4ea,#262b34);--pan:light-dark(#f3f5f8,#151820);--card:light-dark(#ffffff,#181c24);--hero:#121620;--hero2:#1b2130;--hl:#e9edf5;--hm:#a3acbd;--a:light-dark(#2563eb,#5b8dff);--b:light-dark(#d96a00,#ff9a36);--bt:light-dark(#a85300,#ff9a36);--ah:#6b97ff;--bh:#ff9a36;--good:light-dark(#0f7a3a,#6fe0a0);--warn:light-dark(#8a5300,#ffc46b);--warnbg:light-dark(#fff1d6,#3a2a10)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE a polished esports match centre, honest about its limits
+   IDEA the match first, like a broadcast card; everything else in tabs below
+   PICTURE the centred face-off: two names, two huge percentages and one split bar under them
+   COLOUR dark by default (light optional): CT blue for team A, T orange for team B, neutral greys
+   TYPE Barlow Condensed for names, headings and figures, Barlow for text; six sizes only
+   LAYOUT compact header (~450px), sticky tabs, one tab at a time; tables collapse to rows on the phone */
+:root{color-scheme:dark;
+  --bg:light-dark(#ffffff,#0d1015);--pan:light-dark(#f3f5f8,#131720);--card:light-dark(#ffffff,#161a23);--hero:light-dark(#eef1f6,#11151d);
+  --line:light-dark(#dfe3ea,#272d39);--ink:light-dark(#12151b,#e9edf5);--mut:light-dark(#555c6b,#9aa3b5);
+  --a:light-dark(#2563eb,#5b8dff);--b:light-dark(#d96a00,#ff9a36);--at:light-dark(#1d4ed8,#86abff);--bt:light-dark(#a85300,#ffa652);
+  --ta:light-dark(#e3ebff,#1a2647);--tb:light-dark(#ffeedd,#3a2612);
+  --good:light-dark(#0f7a3a,#6fe0a0);--warn:light-dark(#8a5300,#ffc46b);--warnbg:light-dark(#fff1d6,#33270f);
+  --win:light-dark(#dcf3e4,#153523);--wint:light-dark(#0f6630,#7ee0a0);--los:light-dark(#fbe2e2,#3d1919);--lost:light-dark(#a11d1d,#ff9a9a);
+  --t1:14px;--t2:16px;--t3:18px;--t4:22px;--t5:32px;--t6:clamp(56px,8vw,88px)}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}.wrap{max-width:1200px;margin:0 auto}
-.cond,h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em}
-h2{font-size:clamp(28px,3.4vw,36px);margin:0}h3{font-size:22px;margin:0}
-.sub{color:var(--mut);margin:6px 0 18px;max-width:75ch}
-.ca{color:var(--a)}.cb{color:var(--bt)}.mut{color:var(--mut)}.nw{white-space:nowrap}.scroll{overflow-x:auto}
-a{color:var(--a)}
-button,select,input{font:inherit;font-size:16px}
+body{background:var(--bg);color:var(--ink);font:400 var(--t2)/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto}.band{padding:32px max(4vw,16px)}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+h2{font-size:var(--t5);margin:0 0 4px}h3{font-size:var(--t4);margin:0}
+p{margin:0}.sub{color:var(--mut);margin:0 0 16px}.sm{font-size:var(--t1)}
+.at{color:var(--at)}.bt{color:var(--bt)}.mut{color:var(--mut)}.nw{white-space:nowrap}.pos{color:var(--good);font-weight:700}
+a{color:var(--at)}button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+.scroll{overflow-x:auto}
+/* the only two bar styles: split A/B for comparisons, simple for probabilities */
+.split{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--b)}.split i{background:var(--a)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--mut)}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px 20px}
+.ib{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600;font-size:var(--t1)}
+.ib svg{width:18px;height:18px;flex:none}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:var(--bg);padding:0 14px;cursor:pointer;font-weight:600}.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button.ra[aria-pressed=true]{background:var(--a);color:#fff}.seg button.rb[aria-pressed=true]{background:var(--b);color:#111}
+.seg button:disabled{opacity:.45;cursor:default}
+select.in,input.in{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+details.info{display:inline-block;position:relative;vertical-align:middle;font-weight:400}
+details.info>summary{list-style:none;cursor:pointer;width:44px;height:44px;margin:-10px -8px;display:inline-grid;place-items:center;color:var(--mut);font-size:var(--t2)}
+details.info>summary::-webkit-details-marker{display:none}
+details.info>p{position:absolute;z-index:8;left:0;top:calc(100% + 4px);width:min(300px,78vw);background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:var(--t1);line-height:1.4}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;max-width:92vw}
+#toast input{width:min(440px,80vw);height:40px;border:0;border-radius:6px;padding:0 8px;background:var(--bg);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* header */
+.hero{background:var(--hero);border-bottom:1px solid var(--line);padding:0 max(4vw,16px) 24px}
+.topbar{display:flex;align-items:center;gap:8px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:700 var(--t4) "Barlow Condensed",sans-serif;margin-right:auto}
+.brand svg{width:26px;height:26px}
+.mbar{display:flex;align-items:center;gap:12px;width:100%;max-width:880px;margin:0 auto;min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;text-align:left}
+.mbar .chg{margin-left:auto;color:var(--at);font-weight:700;white-space:nowrap}
+.ctl{max-width:880px;margin:8px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) auto;gap:10px;align-items:end;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.ctl label,.lab{display:block;font-size:var(--t1);color:var(--mut);margin-bottom:4px}
+.ctl input{width:100%;height:48px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+#ta{box-shadow:inset 4px 0 0 var(--a)}#tb{box-shadow:inset 4px 0 0 var(--b)}
+.swap{height:48px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:var(--t3)}
+.terr{grid-column:1/-1;color:var(--lost);font-size:var(--t1)}
+@media(max-width:640px){.ctl{grid-template-columns:minmax(0,1fr) 48px}.ctl>div:nth-child(1){grid-column:1;grid-row:1}.swap{grid-column:2;grid-row:1/3;align-self:center}.ctl>div:nth-child(3){grid-column:1;grid-row:2}.ctl .fb{grid-column:1/-1;grid-row:3}}
+.fo{max-width:880px;margin:24px auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:16px}
+.side::before{content:"";display:block;width:44px;height:4px;border-radius:2px;background:var(--a);margin-bottom:10px}
+.side.b{text-align:right}.side.b::before{background:var(--b);margin-left:auto}
+.nm{display:flex;align-items:center;gap:10px;font:700 var(--t4)/1.1 "Barlow Condensed",sans-serif}.side.b .nm{justify-content:flex-end}
+.nm img,.th img{width:32px;height:32px;object-fit:contain;flex:none}
+.pct{font:700 var(--t6)/.95 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-top:6px}.pct small{font-size:var(--t5);margin-left:4px}
+.mid{text-align:center;color:var(--mut);font-size:var(--t1);padding-bottom:10px}.mid b{display:block;font:700 var(--t4) "Barlow Condensed",sans-serif;color:var(--ink)}
+.tug{max-width:880px;margin:14px auto 0;height:12px;border-radius:6px}.tug i{transition:width .5s ease}
+.verdict{max-width:880px;margin:14px auto 0;text-align:center;font-size:var(--t3)}
+.conf{text-align:center;margin-top:10px}.conf span{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:999px;padding:4px 12px;font-size:var(--t1)}
+.mods{max-width:880px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;font-size:var(--t1);background:var(--warnbg);color:var(--warn);border-radius:10px;padding:6px 12px}
+.mods .btn{min-height:40px;background:transparent;border-color:currentColor;color:inherit}
+@media(max-width:640px){.fo{gap:8px}.mid{padding-bottom:6px}.share span{display:none}}
+
+/* upcoming + tabs */
+.fxl{display:grid;gap:10px}
+.fx{display:grid;grid-template-columns:10em minmax(0,1fr) auto;gap:6px 16px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px}
+.fx .tm{font:700 var(--t3) "Barlow Condensed",sans-serif}.fx .cols{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--t1);color:var(--mut)}.fx .cols b{color:var(--ink);font-weight:600}
+.flag{display:inline-block;font:600 var(--t1) Barlow,sans-serif;padding:1px 8px;border-radius:999px;background:var(--warnbg);color:var(--warn);margin-left:6px}
+@media(max-width:640px){.fx{grid-template-columns:minmax(0,1fr)}.fx .btn{justify-self:start}}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+.tabs button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* partido */
+.why{margin-bottom:16px}.why .sub{margin:4px 0 10px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) 12em minmax(0,1fr);gap:12px;align-items:center;min-height:34px}
+.wr .l{text-align:center;font-size:var(--t1)}
+.wr .h{display:flex;align-items:center;gap:8px}.wr .h.lft{justify-content:flex-end}
+.wr .h i{display:block;height:10px;border-radius:5px}.wr .h b{font:700 var(--t3) "Barlow Condensed",sans-serif;white-space:nowrap}
+.why .tot{border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+@media(max-width:640px){.wr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 8px}.wr .l{grid-column:1/-1;grid-row:1}}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+@media(max-width:860px){.ins{grid-template-columns:minmax(0,1fr)}}
+.ins h3{margin-bottom:10px}
+.hb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.hb>span:first-child{white-space:nowrap}.hb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+details.box{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:28px}
+details.box>summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 20px;flex-wrap:wrap}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .2s}details.box[open]>summary::after{transform:rotate(180deg)}
+.box .in{padding:0 20px 20px}
+.vfirst{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.slot{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.slot label{display:block;font-weight:700;margin-bottom:6px}.slot select{width:100%}.slot .seg{margin-top:8px}.slot .seg button{font-size:var(--t1);padding:0 6px}
+table.mt{width:100%;border-collapse:collapse}
+.mt th{font-size:var(--t1);font-weight:500;color:var(--mut);text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mt td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt th:first-child,.mt td:first-child{text-align:left;padding-left:0}.mt th.c{text-align:center}
+.mname{display:flex;align-items:center;gap:10px;font:700 var(--t3) "Barlow Condensed",sans-serif}
+.sw{position:relative;width:40px;height:26px;border-radius:5px;overflow:hidden;flex:none}.sw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mt td.gw{width:34%}
+.wl{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.4em;gap:8px;align-items:center}.wl b:first-child{text-align:left}
+.two>span{display:block}
+.mt tr.low .mname{color:var(--mut)}
+.mt .mo{display:none}
+@media(max-width:760px){
+  .mt thead{display:none}.mt,.mt tbody{display:block}
+  .mt tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .mt td{display:block;padding:0;border:0;text-align:left;white-space:normal}
+  .mt td.mn{grid-column:span 3}.mt td.sj{grid-column:span 2;text-align:right;align-self:center}.mt td.gw{grid-column:1/-1;width:auto}
+  .mt td.st{font-size:var(--t1)}.mt td.st::before{content:attr(data-l);display:block;color:var(--mut)}
+  .mt .mo{display:inline}}
+.ctxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:32px}
+@media(max-width:820px){.ctxg{grid-template-columns:minmax(0,1fr)}}
+.ctxg .sub{margin:4px 0 8px}
+.cr{display:grid;grid-template-columns:6em minmax(0,1fr) 6em;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cr .l{grid-column:1/-1;font-size:var(--t1);color:var(--mut)}.cr .v{font:700 var(--t3) "Barlow Condensed",sans-serif;white-space:nowrap}.cr .v.r{text-align:right;grid-column:3}
+.cr .v small{font:500 var(--t1) Barlow,sans-serif;color:var(--mut)}
+
+/* apuestas */
+.rgl{font-size:var(--t1);margin:4px 0 16px;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--warn)}.rgl a{color:inherit;font-weight:700}
+.resumen{font-size:var(--t3);max-width:80ch;margin-bottom:12px}
+.legend{color:var(--mut);margin-bottom:16px}
+.disc{border-left:4px solid var(--good);margin-bottom:20px}.disc h3{margin-bottom:6px}.disc ol{margin:6px 0 0;padding-left:20px}.disc li{margin:4px 0}
+.mkt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:820px){.mkt{grid-template-columns:minmax(0,1fr)}}
+.grp{padding:8px 20px 12px}.grp>h3{padding:8px 0 4px}
+.mk{border-top:1px solid var(--line);padding:12px 0}
+.mkh{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:8px}
+details.mk>summary{list-style:none;cursor:pointer;min-height:44px;margin:-6px 0;display:flex;align-items:center}
+details.mk>summary::-webkit-details-marker{display:none}
+details.mk>summary::after{content:"▾";margin-left:auto;color:var(--mut)}details.mk[open]>summary::after{content:"▴"}
+details.mk[open]>summary{margin-bottom:8px}
+.rl{font-size:var(--t1);color:var(--mut);margin:10px 0 6px}
+.sels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sel{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-align:left}
+.sel:hover{border-color:var(--mut)}.sel[aria-expanded=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sel .sl{font-weight:600}.sel .sp{font-size:var(--t1);color:var(--mut)}.sel .sp b{color:var(--ink);font-size:var(--t2)}
+.sel .yo{font-size:var(--t1);color:var(--mut)}
+.ed{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--pan)}
+.ed label{font-size:var(--t1);width:100%}.ed input{width:6.5em}.ed .msg{flex:1 1 14em;font-size:var(--t1)}
+.rs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}.rs .seg{flex:1 1 100%}.rs .seg button{padding:0 6px;white-space:nowrap}.rs select{flex:1 1 100%}
+.kc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.kc>div:first-child{grid-column:span 2}
+.kc label{font-size:var(--t1);color:var(--mut);display:block;margin-bottom:3px}.kc input,.kc select{width:100%}
+.kout{background:var(--pan);border-radius:8px;padding:10px 12px}
+
+/* jugadores, historial, método */
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+@media(max-width:900px){.pl{grid-template-columns:minmax(0,1fr)}}
+.th{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.stripe{width:4px;height:26px;border-radius:2px;background:var(--a)}.stripe.b{background:var(--b)}
+.edit{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--card);display:grid;gap:8px}
+.edit input{width:100%}.edit .err{color:var(--lost);font-size:var(--t1)}
+.mod{font-size:var(--t1);font-weight:600;padding:2px 10px;border-radius:999px;background:var(--warnbg);color:var(--warn)}
+table.pt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pt th{font-size:var(--t1);font-weight:500;color:var(--mut);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pt td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.pt th:first-child,.pt td:first-child{text-align:left;padding-left:0}.pt td.k b{font:700 var(--t3) "Barlow Condensed",sans-serif}
+.cc{font-size:var(--t1);color:var(--mut);margin-left:6px}
+@media(max-width:600px){.pt th,.pt td{padding:8px 4px}.pt th{white-space:normal;vertical-align:bottom}.pt .cc{display:none}}
+.hx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+@media(max-width:900px){.hx{grid-template-columns:minmax(0,1fr)}}
+.ls{list-style:none;margin:0;padding:0}
+.ls li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.ls .w{font-weight:600;overflow-wrap:anywhere}.ls .ev{grid-column:2/-1;color:var(--mut);font-size:var(--t1);overflow-wrap:anywhere}
+.tag{font:700 var(--t2) "Barlow Condensed",sans-serif;padding:2px 8px;border-radius:5px;white-space:nowrap;text-align:center;min-width:3.2em}
+.W{background:var(--win);color:var(--wint)}.L{background:var(--los);color:var(--lost)}.TA{background:var(--ta);color:var(--at)}.TB{background:var(--tb);color:var(--bt)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 24px}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tiles>div{border-top:3px solid var(--ink);padding-top:8px}.tiles b{display:block;font:700 var(--t5) "Barlow Condensed",sans-serif}.tiles span,.tiles small{display:block;font-size:var(--t1);color:var(--mut)}
+.mt2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+@media(max-width:820px){.mt2{grid-template-columns:minmax(0,1fr)}}
+table.cal,table.rg{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.cal th,.cal td,.rg th,.rg td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.cal th:first-child,.cal td:first-child,.rg th,.rg td{text-align:left}.cal th,.rg th{font-weight:500;color:var(--mut);font-size:var(--t1)}.rg td:nth-child(2){white-space:normal}
+dl.gl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}dl.gl dt{font-weight:700}dl.gl dd{margin:0;color:var(--mut)}
+@media(max-width:600px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:8px}}
+details.plain{border-top:1px solid var(--line);margin-top:24px;padding-top:6px}details.plain>summary{cursor:pointer;font-weight:700;font-size:var(--t3);min-height:44px;display:flex;align-items:center}
+.how{columns:2 340px;column-gap:40px}.how p{margin:0 0 12px;break-inside:avoid}
+footer{background:var(--pan);border-top:1px solid var(--line);font-size:var(--t1);color:var(--mut)}footer p{margin:0 0 6px;max-width:100ch}
 </style>
 </head>
 <body>
-<style>
-.hero{background:radial-gradient(120% 90% at 50% 0%,var(--hero2),var(--hero));color:var(--hl);padding:0 max(4vw,16px) clamp(24px,3.5vw,40px)}
-.hero .ca{color:var(--ah)}.hero .cb{color:var(--bh)}.hero .mut{color:var(--hm)}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 0;border-bottom:1px solid #2a3142;margin-bottom:20px}
-.brand{display:flex;align-items:center;gap:10px;font:700 24px "Barlow Condensed",sans-serif;margin-right:auto}
-.ctl{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) auto;gap:10px;align-items:end}
-.ctl label,.lab{display:block;font-size:14px;color:var(--hm);margin-bottom:5px}
-.hero input[type=search]{width:100%;height:48px;padding:0 12px;border-radius:8px;border:2px solid #333b4d;background:#1a2030;color:var(--hl)}
-#ta{border-color:var(--ah)}#tb{border-color:var(--bh)}
-.sw{height:48px;border-radius:8px;border:2px solid #333b4d;background:#1a2030;color:var(--hl);cursor:pointer;font-size:20px}
-.seg{display:flex;height:48px;border:2px solid #333b4d;border-radius:8px;overflow:hidden}
-.seg button{flex:1;border:0;background:#1a2030;color:var(--hm);padding:0 16px;cursor:pointer;font-weight:700}
-.seg button[aria-pressed=true]{background:var(--hl);color:var(--hero)}
-.terr{color:#ffb4b4;font-size:14px;min-height:0;margin:6px 0 0}
-@media(max-width:640px){.ctl{grid-template-columns:minmax(0,1fr) 48px}.ctl>div:nth-child(1){grid-column:1;grid-row:1}.sw{grid-column:2;grid-row:1/3;align-self:center}.ctl>div:nth-child(3){grid-column:1;grid-row:2}.ctl .fb{grid-column:1/-1;grid-row:3}}
-.mods{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;font-size:14px;background:#2a2417;border:1px solid #5c4a22;color:#ffd99a;border-radius:8px;padding:8px 12px}
-.mods button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #5c4a22;background:#1a2030;color:var(--hl);font-weight:600;cursor:pointer}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;margin-top:24px}
-.side{display:flex;align-items:center;gap:16px}.side.r{flex-direction:row-reverse;text-align:right}
-.crest{flex:none;width:clamp(56px,8vw,88px);height:auto}
-.tn{font:700 clamp(22px,3vw,34px)/1.05 "Barlow Condensed",sans-serif}
-.pct{font:700 clamp(56px,9vw,108px)/.9 "Barlow Condensed",sans-serif}.pct small{font-size:.42em}
-.mid{text-align:center;color:var(--hm);font-size:15px}.mid b{display:block;font:700 30px "Barlow Condensed",sans-serif;color:var(--hl)}
-.tug{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bh);margin:16px 0 10px}.tug i{background:var(--ah);transition:width .6s ease}
-.verdict{font-size:18px;text-align:center;margin:0}
-.conf{display:flex;justify-content:center;margin:10px 0 0}.conf span{background:#3a2a10;color:#ffc46b;border-radius:999px;padding:4px 12px;font-size:14px;text-align:center}
-.share{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.share button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #333b4d;background:#1a2030;color:var(--hl);font-weight:600;cursor:pointer}.share input{width:min(100%,440px);height:44px;border-radius:6px;border:1px solid #333b4d;background:#11151d;color:var(--hl);padding:0 8px;font-size:14px}
-@media(max-width:640px){.side{flex-direction:column;align-items:flex-start;gap:8px}.side.r{flex-direction:column;align-items:flex-end}.mid b{font-size:22px}}
-.why{max-width:820px;margin:22px auto 0;background:#171c28;border:1px solid #2a3142;border-radius:12px;padding:14px 18px}
-.why h3{font-size:20px;color:var(--hl)}.why p{margin:4px 0 8px;font-size:14px;color:var(--hm)}
-.wr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 13em minmax(0,1fr) 6.5em;gap:8px;align-items:center;padding:4px 0;font-size:14px}
-.wr .l{text-align:center;color:var(--hl)}.wr .bar{height:10px;background:#252c3b;border-radius:5px;display:flex;overflow:hidden}.wr .bar.lft{justify-content:flex-end}.wr .bar i{display:block;height:100%}
-.wr b{font:700 18px "Barlow Condensed",sans-serif;white-space:nowrap}.wr b.r{text-align:right}
-.why .tot{border-top:1px solid #2a3142;margin-top:6px;padding-top:8px;color:var(--hl);font-size:15px}
-@media(max-width:640px){.wr{grid-template-columns:4em minmax(0,1fr) minmax(0,1fr) 4em;grid-template-areas:"l l l l" "va ba bb vb"}.wr .l{grid-area:l}.wr b:first-child{grid-area:va}.wr .lft{grid-area:ba}.wr .rgt{grid-area:bb}.wr b.r{grid-area:vb}}
-.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
-@media(max-width:860px){.ins{grid-template-columns:minmax(0,1fr)}}
-.ic{background:#1a2030;border:1px solid #2a3142;border-radius:12px;padding:14px 16px}.ic h3{font-size:20px;margin-bottom:10px}
-.hb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:15px}
-.hb span:first-child{white-space:nowrap}.hb .bar{height:10px;border-radius:5px;background:#2a3142;overflow:hidden}.hb .bar i{display:block;height:100%;border-radius:5px}.hb b{font-variant-numeric:tabular-nums;white-space:nowrap}
-</style>
 <header class="hero"><div class="wrap">
-  <div class="topbar"><div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#6b97ff" stroke-width="2.5"/><path d="M13 1v7M13 18v7M1 13h7M18 13h7" stroke="#ff9a36" stroke-width="2.5" stroke-linecap="round"/></svg>Predictor CS2</div>
-    <span class="mut" id="note" style="font-size:14px">Cargando datos…</span></div>
-  <div class="ctl">
+  <div class="topbar">
+    <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#5b8dff" stroke-width="2.5"/><path d="M13 1v7M13 18v7M1 13h7M18 13h7" stroke="#ff9a36" stroke-width="2.5" stroke-linecap="round"/></svg>Predictor CS2</div>
+    <button class="ib" id="theme" aria-label="Usar tema claro"></button>
+    <button class="ib share" id="share" aria-label="Compartir este partido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Compartir</span></button>
+  </div>
+  <button class="mbar" id="mbar" aria-expanded="false" aria-controls="ctl"><span id="mtxt">Cargando…</span><span class="chg">Cambiar ▾</span></button>
+  <div class="ctl" id="ctl" hidden>
     <div><label for="ta">Equipo A</label><input type="search" id="ta" list="tlist" autocomplete="off" spellcheck="false"></div>
-    <button class="sw" id="swap" title="Intercambiar equipos" aria-label="Intercambiar equipos">⇄</button>
+    <button class="swap" id="swap" title="Intercambiar equipos" aria-label="Intercambiar equipos">⇄</button>
     <div><label for="tb">Equipo B</label><input type="search" id="tb" list="tlist" autocomplete="off" spellcheck="false"></div>
     <div class="fb"><span class="lab" id="bol">Formato</span><div class="seg" id="bo" role="group" aria-labelledby="bol"><button data-bo="1">Bo1</button><button data-bo="3" aria-pressed="true">Bo3</button><button data-bo="5">Bo5</button></div></div>
+    <p class="terr" id="terr" aria-live="polite"></p>
   </div>
   <datalist id="tlist"></datalist>
-  <p class="terr" id="terr" aria-live="polite"></p>
+  <div id="face" aria-live="polite"><p class="verdict mut" id="loading">Cargando datos…</p></div>
   <div id="mods"></div>
-  <div id="face" aria-live="polite"></div>
-  <div class="why" id="why"></div>
-  <div class="ins" id="ins"></div>
 </div></header>
 
-<style>
-.fxl{display:grid;gap:10px}
-.fx{display:grid;grid-template-columns:10em minmax(0,1fr) auto;gap:6px 16px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px}
-.fx .when{font-size:14px}.fx .when small{display:block;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
-.fx .tm{font:700 21px "Barlow Condensed",sans-serif}
-.fx .cols{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:2px}.fx .cols span{color:var(--mut)}.fx .cols b{color:var(--ink);font-weight:600}
-.fx button{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
-.flag{display:inline-block;font-size:14px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--warnbg);color:var(--warn);margin-left:6px}
-@media(max-width:640px){.fx{grid-template-columns:minmax(0,1fr)}.fx button{justify-self:start}}
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
-.tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
-.tabs button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-</style>
 <section class="band" id="proximos" style="background:var(--pan);padding-block:24px" hidden><div class="wrap">
-  <h2>Próximos partidos</h2><p class="sub">Probabilidad del modelo (suponiendo Bo3) frente a la del mercado (Pinnacle sin margen). «Analizar» carga el partido con la mejor cuota ya puesta.</p>
+  <h2>Próximos partidos</h2><p class="sub">Modelo (suponiendo Bo3) frente a mercado (Pinnacle sin margen).</p>
   <div class="fxl" id="upl"></div>
 </div></section>
 <nav class="tabs" aria-label="Secciones"><div class="wrap" role="tablist">
   <button role="tab" data-tab="partido">Partido</button><button role="tab" data-tab="apuestas">Apuestas</button><button role="tab" data-tab="jugadores">Jugadores</button><button role="tab" data-tab="historial">Historial</button><button role="tab" data-tab="metodo">Método</button>
 </div></nav>
 
-<style>
-details.box{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:22px}
-details.box>summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
-details.box>summary::-webkit-details-marker{display:none}
-details.box>summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .2s}details.box[open]>summary::after{transform:rotate(180deg)}
-details.box>summary h3{font-size:22px}.box .in{padding:0 16px 16px}
-.vfirst{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:15px}
-.vfirst .seg2{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg2 button{min-height:44px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}.seg2 button+button{border-left:1px solid var(--line)}
-.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.slot{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
-.slot label{display:block;font-weight:700;margin-bottom:6px}
-.slot select{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
-.rb{display:flex;margin-top:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.rb button{flex:1;min-height:44px;border:0;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer;font-size:14px}.rb button+button{border-left:1px solid var(--line)}
-.rb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.rb button.ra[aria-pressed=true]{background:var(--a);color:#fff}.rb button.rbb[aria-pressed=true]{background:var(--b);color:#fff}
-.rb button:disabled{opacity:.45;cursor:default}
-.vclr{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600;margin-top:12px}
-.ctxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-bottom:26px}
-@media(max-width:820px){.ctxg{grid-template-columns:minmax(0,1fr)}}
-.ctxg h3{font-size:22px;margin-bottom:4px}.ctxg .note{font-size:14px;color:var(--mut);margin:0 0 8px}
-.cr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.cr .l{grid-column:1/-1;font-size:14px;color:var(--mut)}.cr .v{font:700 21px "Barlow Condensed",sans-serif;white-space:nowrap}.cr .v.r{text-align:right}
-.cr .sp{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--b)}.cr .sp i{background:var(--a)}.cr .sp.off{background:var(--line)}
-.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.mc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.art{position:relative;aspect-ratio:16/7;background:var(--pan)}.art svg{position:absolute;inset:0;width:100%;height:100%}
-.chip{position:absolute;right:10px;top:10px;background:rgba(14,17,24,.85);color:#fff;border-radius:999px;padding:4px 11px;font-size:14px;font-weight:600}.chip b{font:700 18px "Barlow Condensed",sans-serif}
-.mb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;font-size:15px}.mb h3{font-size:26px}
-.wp .lr{display:flex;justify-content:space-between;font:700 20px "Barlow Condensed",sans-serif}
-.wp .br{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--b)}.wp .br i{background:var(--a)}
-.pkb{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
-.kv span:nth-child(3n+2),.kv span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.kv .hd{color:var(--mut)}
-.lg{background:transparent;border-style:dashed}.lg p{margin:0;font-size:14px}
-.more{margin-top:16px}.more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-</style>
 <main>
 <section class="band" data-panel="partido"><div class="wrap">
+  <div class="card why" id="why"></div>
+  <div class="ins" id="ins"></div>
   <details class="box" id="vetobox"><summary><h3>Veto y directo</h3><span class="mut" id="vsum"></span></summary><div class="in" id="vetoui"></div></details>
-  <div class="ctxg" id="ctx"></div>
   <h2>Mapas</h2><p class="sub" id="mapsub"></p>
-  <div class="maps" id="maps"></div>
-  <div id="mapsmore"></div>
+  <div id="maps"></div>
+  <div class="ctxg" id="ctx"></div>
 </div></section>
 
-<style>
-.rgl{font-size:15px;margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--warn)}.rgl a{color:inherit;font-weight:700}
-.resumen{font-size:18px;max-width:80ch;margin:0 0 18px}
-.disc{border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;background:var(--card);padding:12px 16px;margin-bottom:22px;font-size:15px}
-.disc h3{font-size:22px;margin-bottom:4px}.disc ol{margin:8px 0 0;padding-left:20px}.disc li{margin:4px 0}
-.mg{columns:2 440px;column-gap:16px}
-.mp{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;break-inside:avoid;margin-bottom:16px;display:inline-block;width:100%}
-.mp h3{font-size:22px;margin-bottom:4px}.mp .note{font-size:14px;color:var(--mut);margin:0 0 8px}
-details.mp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:44px}details.mp>summary::-webkit-details-marker{display:none}
-details.mp>summary::after{content:"▾";margin-left:auto;color:var(--mut)}details.mp[open]>summary::after{content:"▴"}
-table.mk{width:100%;border-collapse:collapse;font-size:15px}
-table.mk th{font-weight:500;color:var(--mut);font-size:14px;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-table.mk td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-table.mk th:first-child,table.mk td:first-child{text-align:left;padding-left:0}table.mk td:first-child{white-space:normal}
-td.val{line-height:1.2}td.val small{display:block;color:var(--mut);font-size:14px}
-input.odd,.kc input,.kc select{height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-input.odd{width:4.8em;text-align:right}
-.pos{color:var(--good);font-weight:700}.neg{color:var(--mut)}
-.rs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
-.rs button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
-.rs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.rs select{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px}
-.kc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}.kc>div:first-child{grid-column:span 2}
-.kc label{font-size:14px;color:var(--mut);display:block;margin-bottom:3px}.kc input,.kc select{width:100%}
-.kout{background:var(--pan);border-radius:8px;padding:10px 12px;font-size:15px}
-.sn{display:none}
-@media(max-width:600px){.ln{display:none}.sn{display:inline}table.mk{font-size:14px}table.mk th,table.mk td{padding:5px 3px}input.odd{width:4.2em}}
-</style>
 <section class="band" data-panel="apuestas" id="mercados"><div class="wrap">
   <h2>Apuestas</h2>
-  <p class="rgl">+18 · Esto no es un consejo de apuesta: es la opinión de un modelo que acierta el favorito en torno al <span id="accp">60 %</span> de las series. · <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a></p>
+  <p class="rgl">+18 · No es un consejo de apuesta: el favorito del modelo gana en torno al <span id="accp">60 %</span> de las series. · <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a></p>
   <p class="resumen" id="resumen"></p>
-  <div class="disc" id="disc"></div>
-  <div class="mg" id="mkg"></div>
+  <div class="legend">Cada selección: probabilidad del modelo · cuota justa. Púlsala para poner la cuota de tu casa. <details class="info"><summary aria-label="Cómo se calcula el valor">ⓘ</summary><p>Con las dos cuotas de un mercado se calcula la probabilidad del mercado sin margen. El valor usa una mezcla de 70 % mercado y 30 % modelo y solo se marca en verde a partir de +5 %.</p></details></div>
+  <div class="card disc" id="disc" hidden></div>
+  <div class="mkt" id="mkg"></div>
 </div></section>
 
-<style>
-.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
-@media(max-width:820px){.pl{grid-template-columns:minmax(0,1fr)}}
-.th{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.th svg{width:40px;height:auto}
-.edl{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
-.edit{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--card);display:grid;gap:8px}.edit[hidden]{display:none}
-.edit input{height:44px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--bg);color:var(--ink);width:100%}
-.edit .err{color:light-dark(#a11d1d,#ff9a9a);font-size:14px}
-.mod{font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--warnbg);color:var(--warn)}
-.pc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.pn{font-weight:700;font-size:17px}.cc{font-size:14px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px}
-.ks{text-align:right}.ks b{font:700 28px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.ks div{font-size:14px;color:var(--mut)}
-.ps{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}.ps b{color:var(--ink);font-weight:600}
-</style>
 <section class="band" data-panel="jugadores"><div class="wrap">
   <h2>Jugadores</h2><p class="sub" id="plsub"></p>
   <div class="pl" id="players"></div>
 </div></section>
 
-<style>
-.hx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
-@media(max-width:900px){.hx{grid-template-columns:minmax(0,1fr)}}
-.ls{list-style:none;margin:0;padding:0;font-size:15px}
-.ls li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
-.ls .w{font-weight:700;overflow-wrap:anywhere}.ls .ev{grid-column:2/-1;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
-.tag{font:700 16px "Barlow Condensed",sans-serif;padding:2px 8px;border-radius:5px;white-space:nowrap;text-align:center;min-width:3.2em}
-.W{background:light-dark(#dcf3e4,#153523);color:light-dark(#0f6630,#7ee0a0)}.L{background:light-dark(#fbe2e2,#3d1919);color:light-dark(#a11d1d,#ff9a9a)}
-.rst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-@media(max-width:760px){.rst{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.rst div,.tiles div{border-top:3px solid var(--ink);padding-top:8px}.rst b,.tiles b{display:block;font:700 30px "Barlow Condensed",sans-serif}.rst span,.tiles span{font-size:14px;color:var(--mut)}
-table.rg{width:100%;border-collapse:collapse;font-size:14px}table.rg th{font-weight:500;color:var(--mut);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
-table.rg td{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}table.rg td:nth-child(2){white-space:normal}
-</style>
 <section class="band" data-panel="historial"><div class="wrap">
-  <h2>Historial</h2><p class="sub">Últimas series de cada equipo y sus enfrentamientos de los últimos 24 meses.</p>
+  <h2>Historial</h2><p class="sub">Últimas series de cada equipo y sus enfrentamientos en 24 meses.</p>
   <div class="hx" id="hist"></div>
-  <div id="regwrap" hidden style="margin-top:36px"><h2>Registro de predicciones</h2><p class="sub">La predicción de cada partido se guarda antes de jugarse, con las cuotas de ese momento, y luego se compara con el resultado. Solo cuentan las series que fueron Bo3.</p><div id="reg"></div></div>
+  <div id="regwrap" hidden style="margin-top:40px"><h2>Registro de predicciones</h2><p class="sub">Predicciones guardadas antes de cada partido Bo3, comparadas con el resultado.</p><div id="reg"></div></div>
 </div></section>
 
-<style>
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 22px}
-@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tiles small{display:block;font-size:14px;color:var(--mut);margin-top:2px}
-.mt2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
-@media(max-width:820px){.mt2{grid-template-columns:minmax(0,1fr)}}
-table.cal{border-collapse:collapse;font-size:15px;width:100%}table.cal th,table.cal td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}table.cal th:first-child,table.cal td:first-child{text-align:left}table.cal th{font-weight:500;color:var(--mut)}
-dl.gl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;font-size:15px;margin:0}dl.gl dt{font-weight:700}dl.gl dd{margin:0;color:var(--mut)}
-@media(max-width:600px){dl.gl{grid-template-columns:minmax(0,1fr)}dl.gl dd{margin-bottom:6px}}
-.how{columns:2 340px;column-gap:36px;font-size:15px}.how p{margin:0 0 12px;break-inside:avoid}
-details.plain{border-top:1px solid var(--line);padding-top:6px;margin-top:22px}details.plain>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center}
-footer{background:var(--pan);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}footer p{margin:0 0 6px;max-width:100ch}
-</style>
 <section class="band" data-panel="metodo"><div class="wrap">
   <h2>¿Cuánto acierta?</h2><p class="sub" id="msub"></p>
   <div class="tiles" id="tiles"></div>
   <div class="mt2">
-    <div><h3 style="margin-bottom:8px">Calibración de la serie</h3><p class="sub" style="margin-top:0">Si el modelo dice 70 %, ¿gana ese equipo 7 de cada 10 veces?</p><div class="scroll" id="calib"></div></div>
-    <div><h3 style="margin-bottom:8px">Mercados y jugadores</h3><div id="mkev" style="font-size:15px"></div></div>
+    <div><h3>Calibración de la serie</h3><p class="sub" style="margin:4px 0 8px">Si dice 70 %, ¿gana 7 de cada 10?</p><div class="scroll" id="calib"></div></div>
+    <div><h3>Mercados y jugadores</h3><div id="mkev" style="margin-top:8px"></div></div>
   </div>
-  <h3 style="margin:30px 0 10px" id="glosario">Glosario</h3>
+  <h3 style="margin:32px 0 12px">Glosario</h3>
   <dl class="gl">
     <dt>Elo</dt><dd>Puntuación de fuerza que sube al ganar y baja al perder, más cuanto más fuerte era el rival y más clara la victoria.</dd>
     <dt>Elo de la alineación</dt><dd>Media del Elo de los cinco jugadores que van a jugar. Recoge cambios de plantilla y suplentes.</dd>
-    <dt>Forma reciente</dt><dd>Porcentaje de mapas ganados en los últimos partidos, con más peso a los más recientes. Como una racha ya sube el Elo, el modelo la descuenta un poco: puede sumar a favor del equipo con peor forma.</dd>
-    <dt>VRS</dt><dd>Valve Regional Standings, el ranking oficial de Valve. Aquí es contexto: no entra en el modelo.</dd>
+    <dt>Forma reciente</dt><dd>Porcentaje de mapas ganados en los últimos partidos, con más peso a los recientes. Como una racha ya sube el Elo, el modelo la descuenta un poco: puede sumar a favor del equipo con peor forma.</dd>
+    <dt>Por qué</dt><dd>Cuántos puntos de probabilidad aporta cada factor en un mapa medio. El % de la serie sale de simular el veto y todos los mapas, así que no es la suma de esas barras.</dd>
+    <dt>VRS</dt><dd>Valve Regional Standings, el ranking oficial de Valve. Es contexto: no entra en el modelo.</dd>
+    <dt>Se juega</dt><dd>Probabilidad de que el mapa llegue a jugarse en la serie, simulando 6.000 vetos.</dd>
+    <dt>Pick, ban y decider</dt><dd>En el veto cada equipo elimina (ban) y elige (pick) mapas; el decider es el que queda al final.</dd>
+    <dt>CT / T</dt><dd>Porcentaje de rondas ganadas como antiterrorista y como terrorista en ese mapa (HLTV, últimos 3 meses).</dd>
     <dt>ADR</dt><dd>Daño medio por ronda.</dd>
     <dt>KAST</dt><dd>Porcentaje de rondas en las que el jugador mata, asiste, sobrevive o es intercambiado.</dd>
     <dt>K/D</dt><dd>Kills divididas entre muertes.</dd>
-    <dt>Pick, ban y decider</dt><dd>En el veto cada equipo elimina (ban) y elige (pick) mapas; el decider es el que queda al final.</dd>
+    <dt>Rango habitual</dt><dd>Kills entre las que cae la mitad de los mapas de un jugador según el modelo.</dd>
     <dt>Cuota justa</dt><dd>1 dividido entre la probabilidad. Si la casa paga menos, la apuesta pierde dinero a largo plazo según el modelo.</dd>
-    <dt>Valor esperado</dt><dd>Lo que ganarías de media por cada euro apostado. Aquí se calcula con una mezcla de 70 % mercado y 30 % modelo, y solo se marca a partir de +5 %.</dd>
+    <dt>Mercado sin margen</dt><dd>La probabilidad que dan las dos cuotas de un mercado después de quitarles el margen de la casa.</dd>
+    <dt>Valor esperado</dt><dd>Lo que ganarías de media por cada euro apostado. Aquí se calcula con 70 % mercado y 30 % modelo, y solo se marca a partir de +5 %.</dd>
     <dt>Hándicap −1,5 / +1,5</dt><dd>−1,5 mapas: ganar sin ceder más de un mapa en Bo5 o ninguno en Bo3. +1,5 mapas: no perder por esa diferencia.</dd>
-    <dt>CLV</dt><dd>Closing line value: si la cuota que tenías era mejor que la de Pinnacle justo antes del partido. Es la mejor señal temprana de que un método tiene ventaja.</dd>
+    <dt>CLV</dt><dd>Closing line value: si tu cuota era mejor que la de Pinnacle justo antes del partido. Es la mejor señal temprana de que un método tiene ventaja.</dd>
   </dl>
   <details class="plain"><summary>Cómo funciona y qué no sabe</summary><div class="how" id="how"></div></details>
 </div></section>
 </main>
 <footer class="band" style="padding-block:24px"><div class="wrap" id="foot"></div></footer>
+<div id="toast" role="status" hidden></div>
 
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pc = (x, d = 0) => (100 * x).toFixed(d).replace('.', ',') + '\u00a0%';
+const pc = (x, d = 0) => (100 * x).toFixed(d).replace('.', ',') + ' %';
 const nf = (x, d = 1) => x.toFixed(d).replace('.', ',');
 const sig = x => 1 / (1 + Math.exp(-x)), logit = p => Math.log(p / (1 - p));
 const MON = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const fd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return d + ' ' + MON[m - 1] + ' ' + String(y).slice(2); };
+const fd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return d + ' ' + MON[m - 1] + ' ' + y; };
 const fdt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('es-ES', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); };
 const days = (a, b) => (new Date(b + 'T00:00:00Z') - new Date(String(a).slice(0, 10) + 'T00:00:00Z')) / 864e5;
+const disp = n => n.replace(/\b(Team|Esports|eSports|Gaming|Clan|Club)\b/gi, '').replace(/\s+/g, ' ').trim() || n;
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const H = 3600e3, PUB = 'https://alfredobrocalserrano.github.io/predictor-cs2/';
-let D, T, POOL, BY = {}, PB = {}, PLAB = {}, ODD = null, REG = null, UPL = [], LAST = null, PROBS = {}, CUR = '', OPEN = new Set(['vgan']);
+let D, T, POOL, BY = {}, PB = {}, PLAB = {}, ODD = null, REG = null, UPL = [], LAST = null, PROBS = {}, CUR = '', OPEN = new Set(), OPENSEL = null, IMGS = {equipos: {}, mapas: {}};
 let st = {a: 'Team Spirit', b: 'FURIA Esports', bo: 3, tab: 'partido', rmap: 'pos0', vt: null, lu: {}}, ODDS = {};
 try { Object.assign(st, JSON.parse(localStorage.getItem('cs2pred2') || '{}')); } catch (e) {}
 try { ODDS = JSON.parse(localStorage.getItem('cs2odds2') || '{}'); } catch (e) {}
@@ -303,46 +343,11 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 
 function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 const gauss = R => Math.sqrt(-2 * Math.log(R())) * Math.cos(6.283185307 * R());
 
-/* ---------- original artwork ---------- */
-function short(n) {
-  const w = n.replace(/\b(Team|Esports|eSports|Gaming|Club)\b/gi, '').trim().split(/\s+/).filter(Boolean);
-  if (!w.length) return n.slice(0, 3).toUpperCase();
-  if (w.length > 1) return w.map(x => x[0]).join('').slice(0, 3).toUpperCase();
-  return w[0].length <= 4 ? w[0].toUpperCase() : w[0].slice(0, 3).toUpperCase();
-}
-function crest(name, col, cls = 'crest') {
-  const id = 'g' + hash(name + col), t = esc(short(name)), fs = t.length > 3 ? 22 : 28;
-  return `<svg class="${cls}" viewBox="0 0 80 92" role="img" aria-label="Escudo de ${esc(name)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".62"/></linearGradient></defs>
-    <path d="M40 2 76 14v30c0 24-16 38-36 46C20 82 4 68 4 44V14Z" fill="url(#${id})"/><path d="M40 2 76 14v30c0 24-16 38-36 46" fill="#000" opacity=".16"/>
-    <path d="M40 9 69 19v25c0 19-12 31-29 38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
-    <text x="40" y="${fs > 24 ? 56 : 54}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${fs}" fill="#fff">${t}</text></svg>`;
-}
-const THEMES = {
-  Mirage: {sky: ['#f6c98b', '#e9965a'], g: '#c98e4f', f: '#e8b97c', n: '#b3743d', kind: 'domes'},
-  Dust2: {sky: ['#f3d9a4', '#dcae6c'], g: '#b9894c', f: '#d8b47c', n: '#9c6f3a', kind: 'boxes'},
-  Inferno: {sky: ['#fbd7b4', '#e98d5e'], g: '#8a5a3a', f: '#d79a73', n: '#a9512f', kind: 'roofs'},
-  Nuke: {sky: ['#c9d6e4', '#8ea4bd'], g: '#55606e', f: '#a3b0bf', n: '#6c7a8b', kind: 'plant'},
-  Ancient: {sky: ['#cfe6c2', '#8fb98a'], g: '#365c35', f: '#7fa877', n: '#4e7a49', kind: 'temple'},
-  Anubis: {sky: ['#fde4ae', '#e7b768'], g: '#2f8a92', f: '#d9b06b', n: '#b4843d', kind: 'obelisk'},
-  Cache: {sky: ['#d9dcc7', '#a7ac8d'], g: '#5c6150', f: '#b2b69c', n: '#777c64', kind: 'yard'},
-};
-function mapArt(m) {
-  const th = THEMES[m] || {sky: ['#d5dbe6', '#9aa6ba'], g: '#5a6272', f: '#aab3c3', n: '#717b8d', kind: 'city'};
-  const id = 'sk' + hash(m), R = rng(hash(m)); let far = '', near = '';
-  for (let i = 0; i < 9; i++) { const x = i * 40 - 10 + R() * 14, h = 18 + R() * 26; far += `<rect x="${x.toFixed(0)}" y="${(84 - h).toFixed(0)}" width="${(30 + R() * 14).toFixed(0)}" height="${(h + 20).toFixed(0)}" fill="${th.f}"/>`; }
-  const k = th.kind, n = th.n;
-  if (k === 'domes') near = `<rect x="40" y="66" width="80" height="40" fill="${n}"/><circle cx="80" cy="66" r="22" fill="${n}"/><rect x="58" y="80" width="14" height="26" rx="7" fill="#7a4a22"/><rect x="88" y="80" width="14" height="26" rx="7" fill="#7a4a22"/><rect x="190" y="58" width="70" height="50" fill="${n}"/><rect x="214" y="72" width="22" height="34" rx="11" fill="#7a4a22"/><rect x="262" y="40" width="10" height="70" fill="${n}"/><circle cx="267" cy="40" r="6" fill="${n}"/>`;
-  if (k === 'boxes') near = `<rect x="20" y="58" width="110" height="50" fill="${n}"/><rect x="58" y="72" width="30" height="36" rx="15" fill="#6d4a22"/><rect x="170" y="78" width="26" height="26" fill="#8a6a3a"/><rect x="196" y="78" width="26" height="26" fill="#7b5c30"/><rect x="183" y="52" width="26" height="26" fill="#8a6a3a"/><path d="M174 82h18M200 82h18M187 56h18" stroke="#5e4523" stroke-width="2"/><rect x="250" y="62" width="60" height="46" fill="${n}"/>`;
-  if (k === 'roofs') near = `<rect x="30" y="66" width="60" height="42" fill="#e2b48c"/><path d="M24 68 60 46l36 22Z" fill="${n}"/><rect x="120" y="30" width="22" height="78" fill="#d9a77d"/><path d="M116 32l15-20 15 20Z" fill="${n}"/><rect x="126" y="44" width="10" height="12" fill="#7d4b2c"/><rect x="180" y="70" width="70" height="38" fill="#e2b48c"/><path d="M174 72l41-22 41 22Z" fill="${n}"/><ellipse cx="282" cy="72" rx="9" ry="28" fill="#4f5a31"/><ellipse cx="300" cy="78" rx="7" ry="22" fill="#5d6a3a"/>`;
-  if (k === 'plant') near = `<path d="M40 108c6-26 6-46 0-66h52c-6 20-6 40 0 66Z" fill="${n}"/><path d="M40 42h52" stroke="#4d5866" stroke-width="3"/><rect x="140" y="64" width="120" height="44" fill="${n}"/><rect x="230" y="30" width="10" height="36" fill="${n}"/><path d="M140 64h120" stroke="#4d5866" stroke-width="3"/><path d="M270 104v-22M282 104v-22M294 104v-22M306 104v-22M266 86h44" stroke="#4d5866" stroke-width="2"/>`;
-  if (k === 'temple') near = `<rect x="70" y="88" width="120" height="20" fill="${n}"/><rect x="86" y="72" width="88" height="18" fill="${n}"/><rect x="102" y="56" width="56" height="18" fill="${n}"/><rect x="116" y="42" width="28" height="16" fill="${n}"/><rect x="124" y="46" width="12" height="12" fill="#2d4a2c"/><circle cx="30" cy="70" r="20" fill="#3f6a3c"/><circle cx="48" cy="80" r="16" fill="#355c33"/><circle cx="240" cy="74" r="22" fill="#3f6a3c"/><circle cx="268" cy="64" r="18" fill="#2f532e"/><circle cx="290" cy="80" r="16" fill="#3f6a3c"/>`;
-  if (k === 'obelisk') near = `<path d="M60 26l8-8 8 8v70H60Z" fill="${n}"/><path d="M200 96 240 50l40 46Z" fill="${n}"/><path d="M240 50l40 46h-40Z" fill="#000" opacity=".12"/><rect x="100" y="74" width="70" height="22" fill="#c99d55"/><rect x="0" y="96" width="320" height="12" fill="#3aa5ad"/><path d="M0 100h320" stroke="#bfe9ec" stroke-width="1.5" stroke-dasharray="10 8"/>`;
-  if (k === 'yard') near = `<circle cx="250" cy="52" r="28" fill="none" stroke="${n}" stroke-width="4"/>${[0,1,2,3,4,5].map(i => `<path d="M250 52l${(28 * Math.cos(i * Math.PI / 3)).toFixed(1)} ${(28 * Math.sin(i * Math.PI / 3)).toFixed(1)}" stroke="${n}" stroke-width="2"/>`).join('')}<path d="M238 108l12-56 12 56" fill="none" stroke="${n}" stroke-width="4"/><rect x="20" y="64" width="130" height="44" fill="${n}"/><path d="M20 64l65-14 65 14" fill="#636852"/><rect x="40" y="80" width="30" height="28" fill="#4a4e3e"/><rect x="170" y="86" width="40" height="22" fill="#6e5f3c"/>`;
-  if (k === 'city') near = `<rect x="30" y="50" width="40" height="58" fill="${n}"/><rect x="80" y="64" width="50" height="44" fill="${n}"/><rect x="200" y="40" width="34" height="68" fill="${n}"/><rect x="240" y="60" width="50" height="48" fill="${n}"/>`;
-  return `<svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th.sky[0]}"/><stop offset="1" stop-color="${th.sky[1]}"/></linearGradient></defs>
-    <rect width="320" height="140" fill="url(#${id})"/><circle cx="${60 + R() * 200}" cy="30" r="16" fill="#fff" opacity=".55"/><g opacity=".7">${far}</g><g>${near}</g><rect y="106" width="320" height="34" fill="${th.g}"/><rect y="106" width="320" height="3" fill="#000" opacity=".12"/></svg>`;
-}
-
+/* ---------- optional images the owner adds to docs/img (listed in img/imagenes.json) ---------- */
+const MAPCOL = {Mirage: ['#f6c98b', '#b3743d'], Dust2: ['#f3d9a4', '#9c6f3a'], Inferno: ['#fbd7b4', '#a9512f'], Nuke: ['#c9d6e4', '#6c7a8b'], Ancient: ['#cfe6c2', '#4e7a49'], Anubis: ['#fde4ae', '#2f8a92'], Cache: ['#d9dcc7', '#777c64'], Overpass: ['#cfe0d8', '#5d7f72'], Train: ['#d6d6d6', '#6b6b6b'], Vertigo: ['#d7e4f0', '#5c7690']};
+const imgFor = (kind, key) => { const f = IMGS[kind] && IMGS[kind][slug(key)]; return f ? 'img/' + f : ''; };
+const teamLogo = name => { const s = imgFor('equipos', name); return s ? `<img src="${esc(s)}" alt="">` : ''; };
+const mapSw = m => { const c = MAPCOL[m] || ['#d5dbe6', '#717b8d'], s = imgFor('mapas', m); return `<span class="sw" style="background:linear-gradient(135deg,${c[0]},${c[1]})">${s ? `<img src="${esc(s)}" alt="" loading="lazy">` : ''}</span>`; };
 
 /* ---------- model: one calibration (c) on the map logit, used by every number on the page ---------- */
 function mapProbs(A, B) {
@@ -424,231 +429,259 @@ function eff(t) {
   return {...t, players, lineup, custom: true};
 }
 function confidence(t) {
-  const r = [], s = esc(short(t.name)), dd = days(t.last, D.meta.data_end);
+  const r = [], s = esc(disp(t.name)), dd = days(t.last, D.meta.data_end);
   if (t.maps180 < 25) r.push(`${s} ha jugado pocos mapas en 6 meses (${t.maps180})`);
   if (dd > 30) r.push(`${s} no juega desde el ${fd(t.last)}`);
   if (t.players.length < 5) r.push(`alineación incompleta de ${s} (${t.players.length}/5)`);
   return r;
 }
 
-/* ---------- header: result, why, insights ---------- */
-const colA = () => '#6b97ff', colB = () => '#ff9a36';
-function hbar(label, v, col, max = 1) { return `<span>${label}</span><span class="bar"><i style="width:${Math.min(100, 100 * v / max)}%;background:${col}"></i></span><b>${pc(v)}</b>`; }
+
+
+/* ---------- header ---------- */
+function renderHead(A, B, bo, sim, fx) {
+  $('#mtxt').innerHTML = `<b class="at">${esc(disp(A.name))}</b> <span class="mut">vs</span> <b class="bt">${esc(disp(B.name))}</b> <span class="mut">· Bo${bo}</span>`;
+  const pA = sim.pA, ra = Math.round(100 * pA), fav = pA >= .5 ? A : B, pf = Math.max(pA, 1 - pA), fc = pA >= .5 ? 'at' : 'bt';
+  const verdict = fx && fx.done ? `<b class="${fx.a > fx.b ? 'at' : 'bt'}">${esc(fx.a > fx.b ? A.name : B.name)}</b> gana ${Math.max(fx.a, fx.b)}-${Math.min(fx.a, fx.b)}.`
+    : (pf < .55 ? 'Partido muy igualado' : `<b class="${fc}">${esc(fav.name)}</b> es ${pf < .62 ? 'ligero favorito' : pf < .72 ? 'favorito' : 'claro favorito'}`) + ' para ganar la serie' + (fx && fx.res.length ? ` (marcador ${fx.a}-${fx.b})` : '') + '.';
+  const conf = [...confidence(A), ...confidence(B)];
+  $('#face').innerHTML = `<div class="fo">
+      <div class="side a"><div class="nm">${teamLogo(A.name)}<span>${esc(A.name)}</span></div><div class="pct at">${ra}<small>%</small></div></div>
+      <div class="mid"><b>VS</b>Bo${bo}</div>
+      <div class="side b"><div class="nm"><span>${esc(B.name)}</span>${teamLogo(B.name)}</div><div class="pct bt">${100 - ra}<small>%</small></div></div></div>
+    <div class="split tug" role="img" aria-label="Probabilidad de ganar la serie: ${esc(A.name)} ${pc(pA)}, ${esc(B.name)} ${pc(1 - pA)}"><i style="width:${100 * pA}%"></i></div>
+    <p class="verdict">${verdict}</p>${conf.length ? `<p class="conf"><span>Confianza baja: ${conf.join(' · ')}</span></p>` : ''}`;
+  const mods = []; if (fx) mods.push(fx.res.length ? `Directo: ${fx.a}-${fx.b}` : 'Veto fijado');
+  for (const t of [A, B]) if (t.custom) mods.push(`Alineación cambiada en ${esc(disp(t.name))}`);
+  if (st.vt && st.vt.first && !fx) mods.push(`Empieza el veto ${esc(disp(st.vt.first === 'A' ? A.name : B.name))}`);
+  $('#mods').innerHTML = mods.length ? `<div class="mods"><span>${mods.join(' · ')}</span><button class="btn" id="resetall">Restablecer</button></div>` : '';
+  document.title = `${disp(A.name)} vs ${disp(B.name)} · Predictor CS2`;
+}
+
+/* ---------- partido ---------- */
 function renderWhy(A, B, sim) {
   const w = D.model.w, c = D.model.c, E = sim.expMaps || 1;
   const mapTerm = POOL.reduce((x, m, j) => x + sim.played[j] / E * (w[2] * (A.off[m] - B.off[m]) + w[4] * (Math.log1p(A.exp[m]) - Math.log1p(B.exp[m]))), 0);
   const f = [['Elo del equipo', w[0] * (A.elo - B.elo)], ['Elo de la alineación', w[1] * (A.lineup - B.lineup)], ['Mapas que se jugarán', mapTerm], ['Forma reciente', w[3] * (A.form - B.form)]].map(([l, v]) => [l, c * v]);
-  const mx = Math.max(...f.map(x => Math.abs(x[1])), .01), pts = v => Math.round(25 * Math.abs(v)), tot = f.reduce((x, y) => x + y[1], 0);
-  const big = f.slice().sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0];
-  $('#why').innerHTML = `<h3>Por qué</h3><p>Lo que mueve la probabilidad de ganar un mapa medio, en puntos porcentuales. Lo que más pesa: ${big[0].startsWith('Elo') ? big[0] : big[0].charAt(0).toLowerCase() + big[0].slice(1)}, a favor de ${esc(big[1] >= 0 ? A.name : B.name)}.</p>` +
-    f.map(([l, v]) => `<div class="wr"><b class="ca">${v > 0 ? '+' + pts(v) : ''}</b><span class="bar lft">${v > 0 ? `<i style="width:${100 * v / mx}%;background:var(--ah)"></i>` : ''}</span><span class="l">${l}</span><span class="bar rgt">${v < 0 ? `<i style="width:${100 * -v / mx}%;background:var(--bh)"></i>` : ''}</span><b class="cb r">${v < 0 ? '+' + pts(v) : ''}</b></div>`).join('') +
-    `<div class="tot">Total: unos <b class="${tot >= 0 ? 'ca' : 'cb'}">${pts(tot)} puntos por mapa</b> a favor de ${esc(tot >= 0 ? A.name : B.name)}. Son puntos de un mapa medio: el % de la serie sale de simular el veto y todos los mapas, así que no es la suma.</div>`;
+  const pts = v => Math.round(25 * Math.abs(v)), mx = Math.max(...f.map(x => Math.abs(x[1])), .01), tot = f.reduce((x, y) => x + y[1], 0);
+  const big = f.slice().sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0], bn = big[0].startsWith('Elo') ? big[0] : big[0].charAt(0).toLowerCase() + big[0].slice(1);
+  const row = ([l, v]) => { const p = pts(v), wd = Math.max(3, 80 * Math.abs(v) / mx);
+    return `<div class="wr"><div class="h lft">${p && v > 0 ? `<b class="at">+${p}</b><i style="width:${wd}%;background:var(--a)"></i>` : ''}</div><span class="l">${l}${p ? '' : ' <span class="mut">(≈0)</span>'}</span><div class="h">${p && v < 0 ? `<i style="width:${wd}%;background:var(--b)"></i><b class="bt">+${p}</b>` : ''}</div></div>`; };
+  $('#why').innerHTML = `<h3>Por qué</h3><p class="sub">Puntos de probabilidad en un mapa medio. Pesa más: ${bn}, a favor de ${esc(disp(big[1] >= 0 ? A.name : B.name))}.</p>${f.map(row).join('')}
+    <p class="tot">Total: <b class="${tot >= 0 ? 'at' : 'bt'}">${pts(tot)} puntos por mapa</b> a favor de ${esc(disp(tot >= 0 ? A.name : B.name))}.</p>`;
 }
-function renderFace(A, B, bo, sim, fx) {
-  const pA = sim.pA, fav = pA >= .5 ? A : B, pf = Math.max(pA, 1 - pA), fc = pA >= .5 ? 'ca' : 'cb';
-  const verdict = fx && fx.done ? `<b class="${fx.a > fx.b ? 'ca' : 'cb'}">${esc(fx.a > fx.b ? A.name : B.name)}</b> gana ${Math.max(fx.a, fx.b)}-${Math.min(fx.a, fx.b)}.`
-    : (pf < .55 ? 'Partido muy igualado' : `<b class="${fc}">${esc(fav.name)}</b> es ${pf < .62 ? 'ligero favorito' : pf < .72 ? 'favorito' : 'claro favorito'}`) + ' para ganar la serie' + (fx && fx.res.length ? ` (marcador ${fx.a}-${fx.b})` : '') + '.';
-  const conf = [...confidence(A), ...confidence(B)];
-  $('#face').innerHTML = `<div class="vs">
-      <div class="side">${crest(A.name, colA())}<div><div class="tn">${esc(A.name)}</div><div class="pct ca">${(100 * pA).toFixed(0)}<small> %</small></div></div></div>
-      <div class="mid"><b>VS</b>Bo${bo}</div>
-      <div class="side r">${crest(B.name, colB())}<div><div class="tn">${esc(B.name)}</div><div class="pct cb">${(100 * (1 - pA)).toFixed(0)}<small> %</small></div></div></div></div>
-    <div class="tug" role="img" aria-label="Probabilidad de ganar la serie: ${esc(A.name)} ${pc(pA)}, ${esc(B.name)} ${pc(1 - pA)}"><i style="width:${100 * pA}%"></i></div>
-    <p class="verdict">${verdict}</p>${conf.length ? `<div class="conf"><span>Confianza baja: ${conf.join(' · ')}</span></div>` : ''}
-    <div class="share"><button id="copy">Copiar enlace de este partido</button><span id="copied" class="mut" aria-live="polite"></span></div>`;
+const hb = (label, v, col, max = 1) => `<span>${label}</span><span class="bar"><i style="width:${Math.min(100, 100 * v / max)}%${col ? ';background:' + col : ''}"></i></span><b>${pc(v)}</b>`;
+function renderIns(A, B, bo, sim, fx) {
   const nm = {}; for (const s in sim.score) { const [x, y] = s.split('-').map(Number); nm[x + y] = (nm[x + y] || 0) + sim.score[s]; }
-  const scs = Object.entries(sim.score).filter(([, v]) => v > 1e-9).sort((x, y) => y[1] - x[1]);
-  const pv = j => bo === 1 ? sim.dec[j] : sim.played[j];
+  const scs = Object.entries(sim.score).filter(([, v]) => v > 1e-9).sort((x, y) => y[1] - x[1]), pv = j => bo === 1 ? sim.dec[j] : sim.played[j];
   const idx = fx ? fx.order.slice() : POOL.map((m, j) => j).sort((x, y) => pv(y) - pv(x)).slice(0, 3);
-  const mapsCard = bo === 1 ? `<div class="ic"><h3>Número de mapas</h3><p class="mut" style="margin:0">En Bo1 se juega un único mapa.</p></div>`
-    : `<div class="ic"><h3>Número de mapas</h3><div class="hb">${Object.keys(nm).sort().map(k => hbar(`${k} mapas`, nm[k], '#e9edf5')).join('')}</div><p class="mut" style="margin:10px 0 0;font-size:14px">Media esperada: ${nf(sim.expMaps)} mapas.</p></div>`;
-  const scCard = `<div class="ic"><h3>Marcador más probable</h3><div class="hb">${scs.slice(0, bo === 1 ? 2 : 4).map(([s, v]) => { const aw = +s.split('-')[0] > +s.split('-')[1]; return hbar(`<span class="${aw ? 'ca' : 'cb'}">${esc(short(aw ? A.name : B.name))}</span> ${aw ? s : s.split('-').reverse().join('-')}`, v, aw ? colA() : colB(), scs[0][1]); }).join('')}</div></div>`;
-  const topCard = `<div class="ic"><h3>${fx ? 'Mapas del veto, en orden' : bo === 1 ? 'Mapa más probable' : 'Mapas que más se jugarán'}</h3><div class="hb">${idx.map(j => hbar(esc(POOL[j]), fx ? sim.played[j] : pv(j), '#e9edf5')).join('')}</div>${fx ? '<p class="mut" style="margin:10px 0 0;font-size:14px">% = probabilidad de que llegue a jugarse.</p>' : ''}</div>`;
-  $('#ins').innerHTML = mapsCard + scCard + topCard;
-  const mods = []; if (fx) mods.push(fx.res.length ? `Directo: ${fx.a}-${fx.b}` : 'Veto fijado');
-  for (const t of [A, B]) if (t.custom) mods.push(`Alineación cambiada en ${esc(t.name)}`);
-  if (st.vt && st.vt.first && !fx) mods.push(`Empieza el veto: ${esc(short(st.vt.first === 'A' ? A.name : B.name))}`);
-  $('#mods').innerHTML = mods.length ? `<div class="mods"><span>${mods.join(' · ')}</span><button id="resetall">Restablecer todo</button></div>` : '';
+  const c1 = bo === 1 ? `<div class="card"><h3>Número de mapas</h3><p class="mut">En Bo1 se juega un único mapa.</p></div>`
+    : `<div class="card"><h3>Número de mapas</h3><div class="hb">${Object.keys(nm).sort().map(k => hb(`${k} mapas`, nm[k])).join('')}</div><p class="mut sm" style="margin-top:10px">Media: ${nf(sim.expMaps)} mapas.</p></div>`;
+  const c2 = `<div class="card"><h3>Marcador más probable</h3><div class="hb">${scs.slice(0, bo === 1 ? 2 : 4).map(([s, v]) => { const [x, y] = s.split('-').map(Number), aw = x > y;
+    return hb(`<span class="${aw ? 'at' : 'bt'}">${esc(disp(aw ? A.name : B.name))}</span> ${Math.max(x, y)}-${Math.min(x, y)}`, v, aw ? 'var(--a)' : 'var(--b)', scs[0][1]); }).join('')}</div></div>`;
+  const c3 = `<div class="card"><h3>${fx ? 'Mapas del veto' : bo === 1 ? 'Mapa más probable' : 'Mapas que más se jugarán'}</h3><div class="hb">${idx.map(j => hb(esc(POOL[j]), fx ? sim.played[j] : pv(j))).join('')}</div></div>`;
+  $('#ins').innerHTML = c1 + c2 + c3;
 }
-
-/* ---------- partido tab ---------- */
 function renderVeto(A, B, bo, fx) {
-  const v = vetoState(), labs = bo === 1 ? ['Mapa'] : bo === 3 ? ['Mapa 1 · pick', 'Mapa 2 · pick', 'Mapa 3 · decider'] : ['Mapa 1', 'Mapa 2', 'Mapa 3', 'Mapa 4', 'Mapa 5 · decider'];
+  const v = vetoState(), nA = esc(disp(A.name)), nB = esc(disp(B.name)), labs = bo === 1 ? ['Mapa'] : bo === 3 ? ['Mapa 1 · pick', 'Mapa 2 · pick', 'Mapa 3 · decider'] : ['Mapa 1', 'Mapa 2', 'Mapa 3', 'Mapa 4', 'Mapa 5 · decider'];
   const slots = labs.map((l, i) => {
     const can = !!fx && i <= fx.res.length && !(fx.done && i >= fx.res.length), cur = fx && i < fx.res.length ? fx.res[i] : '';
     const btn = (val, txt, cls) => `<button data-res="${i}" data-v="${val}" aria-pressed="${cur === val}" ${can ? '' : 'disabled'} class="${cls}">${txt}</button>`;
-    return `<div class="slot"><label for="vs${i}">${l}</label><select id="vs${i}" data-slot="${i}"><option value="">—</option>${POOL.map(m => `<option${v.maps[i] === m ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select>
-      <div class="rb" role="group" aria-label="Resultado de ${l}">${btn('', 'Sin jugar', '')}${btn('A', 'Gana ' + esc(short(A.name)), 'ra')}${btn('B', 'Gana ' + esc(short(B.name)), 'rbb')}</div></div>`;
+    return `<div class="slot"><label for="vs${i}">${l}</label><select class="in" id="vs${i}" data-slot="${i}"><option value="">—</option>${POOL.map(m => `<option${v.maps[i] === m ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select>
+      <div class="seg" role="group" aria-label="Resultado de ${l}">${btn('', 'Sin jugar', '')}${btn('A', nA, 'ra')}${btn('B', nB, 'rb')}</div></div>`;
   }).join('');
-  const sum = !fx ? (v.maps.some(Boolean) ? 'Elige todos los mapas, sin repetir' : 'Sin fijar') : fx.done ? `Terminado ${fx.a}-${fx.b}` : fx.res.length ? `En directo ${fx.a}-${fx.b}` : 'Veto fijado';
-  $('#vsum').textContent = '· ' + sum;
+  $('#vsum').textContent = '· ' + (!fx ? (v.maps.some(Boolean) ? 'elige todos los mapas, sin repetir' : 'sin fijar') : fx.done ? `terminado ${fx.a}-${fx.b}` : fx.res.length ? `en directo ${fx.a}-${fx.b}` : 'veto fijado');
   const fb = (val, txt) => `<button data-first="${val}" aria-pressed="${(v.first || '') === val}">${txt}</button>`;
-  $('#vetoui').innerHTML = `<p class="sub" style="margin:0 0 12px">Cuando se anuncie el veto, elige los mapas en orden y toda la página se recalcula con ellos. Después marca quién gana cada mapa para seguir el partido en directo. Esto se borra solo a las 12 horas.</p>
-    <div class="vfirst"><span>Empieza el veto:</span><div class="seg2" role="group" aria-label="Quién empieza el veto">${fb('', 'Sorteo')}${fb('A', esc(short(A.name)))}${fb('B', esc(short(B.name)))}</div><span class="mut" style="font-size:14px">${bo === 3 ? 'En Bo3, quien empieza elige el mapa 1.' : 'Quien empieza banea y elige primero.'}</span></div>
-    <div class="slots">${slots}</div><button class="vclr" id="vclr" ${v.maps.some(Boolean) || v.first ? '' : 'disabled'}>Borrar veto</button>`;
+  $('#vetoui').innerHTML = `<p class="sub" style="margin-bottom:12px">Fija los mapas en orden y marca quién gana cada uno: todo se recalcula. Se borra a las 12 horas.</p>
+    <div class="vfirst"><span>Empieza el veto</span><div class="seg" role="group" aria-label="Quién empieza el veto">${fb('', 'Sorteo')}${fb('A', nA)}${fb('B', nB)}</div></div>
+    <div class="slots">${slots}</div><button class="btn" id="vclr" style="margin-top:12px" ${v.maps.some(Boolean) || v.first ? '' : 'disabled'}>Borrar veto</button>`;
   $('#vetobox').open = $('#vetobox').open || !!fx;
 }
-function renderContext(A, B, h2h, wa) {
-  const row = (l, a, b, fa, base, show = true) => {
-    const sa = a == null ? 0 : Math.max(0, a - base), sb = b == null ? 0 : Math.max(0, b - base), sh = sa + sb ? 100 * sa / (sa + sb) : 50;
-    return `<div class="cr"><span class="l">${l}</span><span class="v ca">${fa(a, A)}</span><span class="sp${show && (a != null && b != null) ? '' : ' off'}">${show && a != null && b != null ? `<i style="width:${sh}%"></i>` : ''}</span><span class="v r cb">${fa(b, B)}</span></div>`;
-  };
-  const m6 = t => t.maps180, last = t => `<span style="font-size:17px">${fd(t.last)}</span>`;
-  $('#ctx').innerHTML = `<div><h3>Lo que usa el modelo</h3><p class="note">Valores actuales de cada equipo. La forma cuenta al revés de lo que parece: una racha ya sube el Elo y el modelo la descuenta.</p>
-      ${row('Elo del equipo', A.elo, B.elo, v => v.toFixed(0), 1400)}${row('Elo de la alineación', A.lineup, B.lineup, v => v.toFixed(0), 1400)}${row('Forma reciente (mapas ganados, ponderado)', A.form, B.form, v => pc(v), 0, false)}${row('Mapas jugados en 6 meses (experiencia)', m6(A), m6(B), v => v, 0)}</div>
-    <div><h3>Contexto</h3><p class="note">No entra en el modelo, pero ayuda a interpretar el resultado.</p>
-      ${row(`Puntos VRS (${fd(D.meta.vrs_date)})`, A.vrs ? A.vrs[1] : null, B.vrs ? B.vrs[1] : null, (v, t) => v == null ? '<span style="font-size:15px">sin datos</span>' : v + `<span class="mut" style="font-size:14px"> #${t.vrs[0]}</span>`, 800)}
-      ${row('Cara a cara (24 meses)', wa, h2h.length - wa, v => v, 0)}${row('Último partido', 0, 0, (v, t) => last(t), 0, false)}
-      ${row('Datos de HLTV (pick/ban, CT/T)', 0, 0, (v, t) => `<span style="font-size:15px">${Object.keys(t.hltv || {}).length ? 'sí' : 'sin datos'}</span>`, 0, false)}</div>`;
-}
 function renderMaps(A, B, bo, sim, fx) {
-  const pv = j => bo === 1 ? sim.dec[j] : sim.played[j], f0 = x => x == null ? '–' : Math.round(x), sA = esc(short(A.name)), sB = esc(short(B.name));
+  const pv = j => bo === 1 ? sim.dec[j] : sim.played[j], f0 = x => x == null ? '–' : Math.round(x), nA = esc(disp(A.name)), nB = esc(disp(B.name)), showPick = bo > 1 && !fx;
   const order = fx ? fx.order.concat(POOL.map((m, j) => j).filter(j => !fx.order.includes(j))) : POOL.map((m, j) => j).sort((x, y) => pv(y) - pv(x));
-  const shown = order.filter(j => fx ? fx.order.includes(j) : pv(j) >= .1), rest = order.filter(j => !shown.includes(j));
-  $('#mapsub').textContent = fx ? 'Mapas del veto en orden de juego.' : bo === 1 ? 'En Bo1 cada equipo banea tres mapas y se juega el que queda.' : `Ordenados de más a menos probable que se jueguen en este Bo${bo}.`;
-  const hl = (t, m, k) => Object.keys(t.hltv || {}).length ? t.hltv[m] : 'none';
-  const card = j => {
-    const m = POOL[j], p = sim.P[j], ha = hl(A, m), hb = hl(B, m), fmt = (h, a, b) => h === 'none' || !h || (h[a] == null && h[b] == null) ? 'sin datos' : `${f0(h[a])} / ${f0(h[b])} %`;
-    const slot = fx ? fx.order.indexOf(j) : -1;
-    const chip = fx ? (slot < 0 ? 'Fuera del veto' : `Mapa ${slot + 1}${slot < fx.res.length ? ' · gana ' + esc(short(fx.res[slot] === 'A' ? A.name : B.name)) : ''}`) : `<b>${pc(pv(j))}</b> se juega`;
-    const pick = bo === 1 || fx ? '' : `<div><div class="pkb" title="Pick ${sA} ${pc(sim.pickA[j])}, pick ${sB} ${pc(sim.pickB[j])}, decider ${pc(sim.dec[j])}"><i style="width:${100 * sim.pickA[j]}%;background:var(--a)"></i><i style="width:${100 * sim.pickB[j]}%;background:var(--b)"></i><i style="width:${100 * sim.dec[j]}%;background:var(--mut)"></i></div>
-      <div class="mut" style="font-size:14px;margin-top:3px">Lo elige <span class="ca">${sA} ${pc(sim.pickA[j])}</span> · <span class="cb">${sB} ${pc(sim.pickB[j])}</span> · decider ${pc(sim.dec[j])}</div></div>`;
-    return `<article class="mc"><div class="art">${mapArt(m)}<span class="chip">${chip}</span></div><div class="mb"><h3>${esc(m)}</h3>
-      <div class="wp"><div class="lr"><span class="ca">${pc(p)}</span><span class="mut" style="font:500 14px Barlow,sans-serif;align-self:center">gana el mapa</span><span class="cb">${pc(1 - p)}</span></div><div class="br"><i style="width:${100 * p}%"></i></div></div>${pick}
-      <div class="kv"><span class="hd"></span><span class="hd ca">${sA}</span><span class="hd cb">${sB}</span>
-        <span>Récord (6 meses)</span><span>${A.rec[m][0]}-${A.rec[m][1]}</span><span>${B.rec[m][0]}-${B.rec[m][1]}</span>
-        <span>Pick / ban (HLTV)</span><span>${fmt(ha, 'pick', 'ban')}</span><span>${fmt(hb, 'pick', 'ban')}</span>
-        <span>Rondas CT / T (HLTV)</span><span>${fmt(ha, 'ct', 't')}</span><span>${fmt(hb, 'ct', 't')}</span></div></div></article>`;
+  const hv = (t, m, a, b) => { const h = Object.keys(t.hltv || {}).length ? t.hltv[m] : null; return !h || (h[a] == null && h[b] == null) ? 'sin datos' : `${f0(h[a])} / ${f0(h[b])} %`; };
+  const two = (x, y) => `<span class="at">${x}</span><span class="bt">${y}</span>`;
+  $('#mapsub').innerHTML = `${fx ? 'En el orden del veto.' : bo === 1 ? 'Se juega el que queda tras los baneos.' : 'Ordenados por probabilidad de jugarse.'} En las columnas dobles, arriba <span class="at">${nA}</span> y abajo <span class="bt">${nB}</span>.`;
+  const rows = order.map(j => {
+    const m = POOL[j], p = sim.P[j], slot = fx ? fx.order.indexOf(j) : -1, low = fx ? slot < 0 : pv(j) < .1;
+    const sj = fx ? (slot < 0 ? '<span class="mut">fuera</span>' : `Mapa ${slot + 1}${slot < fx.res.length ? ` · <span class="${fx.res[slot] === 'A' ? 'at' : 'bt'}">${esc(disp(fx.res[slot] === 'A' ? A.name : B.name))}</span>` : ''}`)
+      : `<b>${pc(pv(j))}</b><span class="mo mut"> se juega</span>`;
+    return `<tr class="${low ? 'low' : ''}"><td class="mn"><span class="mname">${mapSw(m)}${esc(m)}</span></td><td class="sj">${sj}</td>
+      <td class="gw"><div class="wl" aria-label="${esc(A.name)} ${pc(p)}, ${esc(B.name)} ${pc(1 - p)}"><b class="at">${pc(p)}</b><span class="split"><i style="width:${100 * p}%"></i></span><b class="bt">${pc(1 - p)}</b></div></td>
+      ${showPick ? `<td class="st two" data-l="Pick">${two(pc(sim.pickA[j]), pc(sim.pickB[j]))}</td><td class="st" data-l="Decider">${pc(sim.dec[j])}</td>` : ''}
+      <td class="st two" data-l="Récord">${two(A.rec[m].join('-'), B.rec[m].join('-'))}</td>
+      <td class="st two" data-l="Pick / ban">${two(hv(A, m, 'pick', 'ban'), hv(B, m, 'pick', 'ban'))}</td>
+      <td class="st two" data-l="CT / T">${two(hv(A, m, 'ct', 't'), hv(B, m, 'ct', 't'))}</td></tr>`;
+  }).join('');
+  $('#maps').innerHTML = `<table class="mt"><thead><tr><th>Mapa</th><th>${fx ? 'Veto' : 'Se juega'}</th><th class="c">Quién lo gana</th>${showPick ? '<th>Pick</th><th>Decider</th>' : ''}<th>Récord 6 meses</th><th>Pick / ban</th><th>CT / T</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function renderContext(A, B, h2h, wa) {
+  const row = (l, a, b, fa, base, bar = true) => {
+    const ok = bar && a != null && b != null, sa = ok ? Math.max(0, a - base) : 0, sb = ok ? Math.max(0, b - base) : 0, sh = sa + sb ? 100 * sa / (sa + sb) : 50;
+    return `<div class="cr"><span class="l">${l}</span><span class="v at">${fa(a, A)}</span>${ok ? `<span class="split"><i style="width:${sh}%"></i></span>` : ''}<span class="v r bt">${fa(b, B)}</span></div>`;
   };
-  const legend = `<article class="mc lg"><div class="mb"><h3>Cómo leer cada mapa</h3>
-    <p>La etiqueta de la imagen es la probabilidad de que ${bo === 1 ? 'sea el mapa del partido' : 'el mapa se juegue'}.</p>
-    <p>La barra gruesa reparte quién lo gana: <span class="ca">${sA}</span> a la izquierda, <span class="cb">${sB}</span> a la derecha.</p>
-    ${bo === 1 || fx ? '' : '<p>La barra fina dice quién lo elegiría: pick de cada equipo o decider (gris).</p>'}
-    <p>Tabla: récord en 6 meses y, de HLTV en los últimos 3 meses, % de pick y de ban y % de rondas ganadas como CT y como T.</p>
-    <p class="mut">Las ilustraciones son propias, no imágenes del juego.</p></div></article>`;
-  $('#maps').innerHTML = legend + shown.map(card).join('');
-  $('#mapsmore').innerHTML = rest.length ? `<details class="more"><summary>${fx ? 'Mapas fuera del veto' : 'Mapas con menos de un 10 % de opciones'} (${rest.length})</summary><div class="maps" style="margin-top:12px">${rest.map(card).join('')}</div></details>` : '';
+  const plain = (v, t) => v;
+  $('#ctx').innerHTML = `<div><h3>Lo que usa el modelo</h3><p class="sub">Valores de cada equipo hoy. La forma cuenta al revés de lo que parece (ver glosario).</p>
+      ${row('Elo del equipo', A.elo, B.elo, v => v.toFixed(0), 1400)}${row('Elo de la alineación', A.lineup, B.lineup, v => v.toFixed(0), 1400)}
+      ${row('Forma reciente', A.form, B.form, v => pc(v), 0, false)}${row('Mapas jugados en 6 meses', A.maps180, B.maps180, plain, 0)}</div>
+    <div><h3>Contexto</h3><p class="sub">No entra en el modelo.</p>
+      ${row(`Puntos VRS (${fd(D.meta.vrs_date)})`, A.vrs ? A.vrs[1] : null, B.vrs ? B.vrs[1] : null, (v, t) => v == null ? '<small>sin datos</small>' : `${v} <small>#${t.vrs[0]}</small>`, 800)}
+      ${row('Cara a cara en 24 meses', wa, h2h.length - wa, plain, 0)}
+      ${row('Último partido', 0, 0, (v, t) => fd(t.last), 0, false)}
+      ${row('Datos de HLTV (pick/ban, CT/T)', 0, 0, (v, t) => Object.keys(t.hltv || {}).length ? 'sí' : '<small>sin datos</small>', 0, false)}</div>`;
 }
 
-/* ---------- apuestas tab ---------- */
+/* ---------- apuestas ---------- */
 const fair = p => p > .001 ? nf(1 / p, 2) : '—';
 const num = s => parseFloat(String(s).replace(',', '.'));
-const plain = s => s.replace(/<span class="sn">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');
+const plainTxt = s => s.replace(/<[^>]+>/g, '');
 const oddOf = id => ODDS[CUR + id] ? ODDS[CUR + id].o : 0;
-const blend = (p, o, q) => { const mk = (1 / o) / (1 / o + 1 / q); return {mk, pb: .3 * p + .7 * mk, ev: (.3 * p + .7 * mk) * o - 1}; };
-const evTxt = ev => `${ev >= 0 ? '+' : '−'}${nf(Math.abs(100 * ev), 1)} %`;
-function valHtml(id) {
-  const e = PROBS[id]; if (!e) return '';
-  const o = oddOf(id); if (!(o > 1)) return '<span class="mut">—</span>';
-  if (e.pair) { const q = oddOf(e.pair); if (!(q > 1)) return '<span class="mut">pon la otra cuota</span>';
-    const b = blend(e.p, o, q); return `<span class="${b.ev >= .05 ? 'pos' : 'neg'}">${evTxt(b.ev)}</span><small>mercado ${pc(b.mk)}</small>`; }
-  return `<span class="neg">${evTxt(e.p * o - 1)}</span><small>solo modelo</small>`;
+const blend = (p, o, q) => { const mk = (1 / o) / (1 / o + 1 / q); return {mk, ev: (.3 * p + .7 * mk) * o - 1}; };
+const evTxt = ev => `${ev >= 0 ? '+' : '−'}${nf(Math.abs(100 * ev), 1)} %`;
+function valOf(id) {
+  const e = PROBS[id], o = oddOf(id); if (!e || !(o > 1)) return null;
+  if (e.pair) { const q = oddOf(e.pair); if (!(q > 1)) return {need: true}; const b = blend(e.p, o, q); return {...b, txt: evTxt(b.ev), cls: b.ev >= .05 ? 'pos' : 'mut'}; }
+  return {solo: true, txt: evTxt(e.p * o - 1), cls: 'mut'};
 }
-function row(id, label, p, pair = null) {
-  PROBS[id] = {p, label, pair}; const o = oddOf(id);
-  return `<tr data-id="${id}"><td>${label}</td><td><b>${pc(p)}</b></td><td>${fair(p)}</td><td><input class="odd" inputmode="decimal" autocomplete="off" data-id="${id}" value="${o ? nf(o, 2) : ''}" placeholder="—" aria-label="Cuota de tu casa: ${esc(plain(label))}"></td><td class="val">${valHtml(id)}</td></tr>`;
+function selInner(id) {
+  const e = PROBS[id], o = oddOf(id), v = valOf(id);
+  const yo = o > 1 ? `<span class="yo">Tu cuota ${nf(o, 2)}${v && !v.need ? ` · <span class="${v.cls}">${v.txt}</span>` : ''}</span>` : '';
+  return `<span class="sl">${e.label}</span><span class="sp"><b>${pc(e.p)}</b> · ${fair(e.p)}</span>${yo}`;
 }
-const tbl = r => `<div class="scroll"><table class="mk"><thead><tr><th>Selección</th><th><abbr title="Probabilidad según el modelo">Modelo</abbr></th><th><abbr title="1 / probabilidad del modelo">Cuota justa</abbr></th><th>Tu cuota</th><th><abbr title="Valor esperado con 70 % mercado y 30 % modelo; verde desde +5 %">Valor</abbr></th></tr></thead><tbody>${r}</tbody></table></div>`;
-const panel = (k, title, note, body, fold) => fold
-  ? `<details class="mp" data-k="${k}"${OPEN.has(k) ? ' open' : ''}><summary><h3>${title}</h3></summary>${note ? `<p class="note">${note}</p>` : ''}${body}</details>`
-  : `<div class="mp"><h3>${title}</h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>`;
+function sel(id, label, p, pair = null) { PROBS[id] = {p, label, pair}; return `<button class="sel" data-id="${id}" aria-expanded="false">${selInner(id)}</button>`; }
+const pair2 = (a, b, lab = '') => (lab ? `<div class="rl">${lab}</div>` : '') + `<div class="sels">${a}${b}</div>`;
+const info = t => `<details class="info"><summary aria-label="Qué significa">ⓘ</summary><p>${t}</p></details>`;
+const mkt = (k, title, body, fold = false, note = '') => fold
+  ? `<details class="mk" data-k="${k}"${OPEN.has(k) ? ' open' : ''}><summary class="mkh">${title}</summary>${note ? `<p class="sub sm" style="margin:0 0 4px">${note}</p>` : ''}${body}</details>`
+  : `<div class="mk"><div class="mkh">${title}${note ? info(note) : ''}</div>${body}</div>`;
+function msgFor(id) {
+  const e = PROBS[id], o = oddOf(id), v = valOf(id), pe = e.pair && PROBS[e.pair];
+  if (!(o > 1)) return pe ? `Pon también la de «${plainTxt(pe.label)}» para compararla con el mercado.` : 'Sin pareja en este mercado: el valor sale solo del modelo.';
+  if (v.need) return `Pon también la cuota de «${plainTxt(pe.label)}».`;
+  if (v.solo) return `Valor solo según el modelo: <b>${v.txt}</b>.`;
+  return `Mercado sin margen ${pc(v.mk)} · modelo ${pc(e.p)} → valor <b class="${v.cls}">${v.txt}</b>${v.ev >= .05 ? '' : ' (se marca desde +5 %)'}`;
+}
+function openEditor(id, focus) {
+  $$('#mkg .ed').forEach(x => x.remove()); $$('#mkg .sel[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  OPENSEL = id; const b = id && $(`#mkg .sel[data-id="${id}"]`); if (!b) { OPENSEL = null; return; }
+  b.setAttribute('aria-expanded', 'true');
+  const ed = document.createElement('div'); ed.className = 'ed'; ed.dataset.for = id;
+  ed.innerHTML = `<label for="oin">Tu cuota para ${PROBS[id].label}</label><input class="in" id="oin" inputmode="decimal" autocomplete="off" value="${oddOf(id) ? nf(oddOf(id), 2) : ''}" placeholder="—"><span class="msg">${msgFor(id)}</span><button class="ib" data-close aria-label="Cerrar">×</button>`;
+  b.closest('.sels').after(ed); if (focus) ed.querySelector('input').focus();
+}
+function refreshSel(id) {
+  for (const [k, e] of Object.entries(PROBS)) if (k === id || e.pair === id) { const b = $(`#mkg .sel[data-id="${k}"]`); if (b) b.innerHTML = selInner(k); }
+  const ed = $('#mkg .ed'); if (ed) ed.querySelector('.msg').innerHTML = msgFor(ed.dataset.for);
+  renderDisc();
+}
 function renderMarkets() {
   if (!LAST) return;
-  const {A, B, bo, sim} = LAST, nmz = t => `<span class="ln">${esc(t.name)}</span><span class="sn">${esc(short(t.name))}</span>`, sA = `<span class="ca">${nmz(A)}</span>`, sB = `<span class="cb">${nmz(B)}</span>`;
-  const sc = sim.score, need = (bo + 1) / 2, P = (a, b) => sc[a + '-' + b] || 0, out = [];
+  const {A, B, bo, sim} = LAST, tA = `<span class="at">${esc(disp(A.name))}</span>`, tB = `<span class="bt">${esc(disp(B.name))}</span>`;
+  const sc = sim.score, need = (bo + 1) / 2, P = (a, b) => sc[a + '-' + b] || 0;
   PROBS = {}; CUR = `${A.name}|${B.name}|${bo}|`;
-  out.push(panel('vgan', 'Ganador del partido', '', tbl(row('ml-A', `Gana ${sA}`, sim.pA, 'ml-B') + row('ml-B', `Gana ${sB}`, 1 - sim.pA, 'ml-A'))));
+  // serie
+  let s1 = mkt('vgan', 'Ganador del partido', pair2(sel('ml-A', tA, sim.pA, 'ml-B'), sel('ml-B', tB, 1 - sim.pA, 'ml-A')));
   if (bo > 1) {
     const hc = bo === 3 ? [['1.5', P(2, 0), P(0, 2)]] : [['1.5', P(3, 0) + P(3, 1), P(0, 3) + P(1, 3)], ['2.5', P(3, 0), P(0, 3)]];
-    out.push(panel('vhc', 'Hándicap de mapas', `−1,5: gana ${bo === 3 ? '2-0' : '3-0 o 3-1'}. +1,5: no pierde ${bo === 3 ? '0-2' : '0-3 ni 1-3'}.`, tbl(hc.map(([h, a, b]) => { const l = h.replace('.', ',');
-      return row(`hm-A-m${h}`, `${sA} −${l} mapas`, a, `hm-B-p${h}`) + row(`hm-B-p${h}`, `${sB} +${l} mapas`, 1 - a, `hm-A-m${h}`) + row(`hm-B-m${h}`, `${sB} −${l} mapas`, b, `hm-A-p${h}`) + row(`hm-A-p${h}`, `${sA} +${l} mapas`, 1 - b, `hm-B-m${h}`); }).join(''))));
+    s1 += mkt('vhc', 'Hándicap de mapas', hc.map(([h, a, b]) => { const l = h.replace('.', ',');
+      return pair2(sel(`hm-A-m${h}`, `${tA} −${l}`, a, `hm-B-p${h}`), sel(`hm-B-p${h}`, `${tB} +${l}`, 1 - a, `hm-A-m${h}`)) + pair2(sel(`hm-B-m${h}`, `${tB} −${l}`, b, `hm-A-p${h}`), sel(`hm-A-p${h}`, `${tA} +${l}`, 1 - b, `hm-B-m${h}`)); }).join(''),
+      false, bo === 3 ? '−1,5: ganar 2-0. +1,5: no perder 0-2.' : '−1,5: ganar 3-0 o 3-1. −2,5: ganar 3-0.');
     const nm = {}; for (const s in sc) { const [x, y] = s.split('-').map(Number); nm[x + y] = (nm[x + y] || 0) + sc[s]; }
-    out.push(panel('vtm', 'Total de mapas', '', tbl((bo === 3 ? ['2.5'] : ['3.5', '4.5']).map(L => { const ov = Object.keys(nm).filter(n => +n > +L).reduce((x, n) => x + nm[n], 0), l = L.replace('.', ',');
-      return row(`tm-o${L}`, `Más de ${l} mapas`, ov, `tm-u${L}`) + row(`tm-u${L}`, `Menos de ${l} mapas`, 1 - ov, `tm-o${L}`); }).join(''))));
-    const PP = Object.entries(sim.paths), evp = f => PP.reduce((x, [s, v]) => x + (f(s) ? v : 0), 0);
-    out.push(panel('vmw', 'Ganador de cada mapa', 'Antes del veto, mezclando los mapas que pueden salir en cada posición.', tbl(sim.pos.map((_, i) => { const pl = evp(s => s.length > i); if (pl < 1e-9) return ''; const w = evp(s => s.length > i && s[i] === 'A') / pl, lab = `Mapa ${i + 1}` + (i >= need ? ' (si se juega)' : '');
-      return w > 1e-9 && w < 1 - 1e-9 ? row(`mw${i}-A`, `${lab}: gana ${sA}`, w, `mw${i}-B`) + row(`mw${i}-B`, `${lab}: gana ${sB}`, 1 - w, `mw${i}-A`) : ''; }).join(''))));
-    out.push(panel('vcs', 'Marcador exacto', '', tbl(Object.entries(sc).filter(([, v]) => v > 1e-9).sort((x, y) => y[1] - x[1]).map(([s, v]) => { const [a, b] = s.split('-').map(Number); return row(`cs-${s}`, a > b ? `${sA} ${a}-${b}` : `${sB} ${b}-${a}`, v); }).join('')), true));
+    s1 += mkt('vtm', 'Total de mapas', (bo === 3 ? ['2.5'] : ['3.5', '4.5']).map(L => { const ov = Object.keys(nm).filter(n => +n > +L).reduce((x, n) => x + nm[n], 0), l = L.replace('.', ',');
+      return pair2(sel(`tm-o${L}`, `Más de ${l}`, ov, `tm-u${L}`), sel(`tm-u${L}`, `Menos de ${l}`, 1 - ov, `tm-o${L}`)); }).join(''));
+    const rowsCs = []; for (let l = 0; l < need; l++) rowsCs.push(pair2(sel(`cs-${need}-${l}`, `${tA} ${need}-${l}`, P(need, l)), sel(`cs-${l}-${need}`, `${tB} ${need}-${l}`, P(l, need))));
+    s1 += mkt('vcs', 'Marcador exacto', rowsCs.join(''), true);
   }
-  // rounds on one map
+  // mapas
+  let s2 = '';
+  if (bo > 1) {
+    const PP = Object.entries(sim.paths), evp = f => PP.reduce((x, [s, v]) => x + (f(s) ? v : 0), 0);
+    s2 += mkt('vmw', 'Ganador de cada mapa', sim.pos.map((_, i) => { const pl = evp(s => s.length > i); if (pl < 1e-9) return ''; const w = evp(s => s.length > i && s[i] === 'A') / pl;
+      return w > 1e-9 && w < 1 - 1e-9 ? pair2(sel(`mw${i}-A`, tA, w, `mw${i}-B`), sel(`mw${i}-B`, tB, 1 - w, `mw${i}-A`), `Mapa ${i + 1}${i >= need ? ' (si se juega)' : ''}`) : ''; }).join(''), false, 'Antes del veto mezcla los mapas que pueden salir en cada posición.');
+  }
   const NP = sim.pos.length, rsel = st.rmap && (st.rmap.startsWith('pos') ? +st.rmap.slice(3) < NP : POOL.includes(st.rmap)) ? st.rmap : 'pos0';
   const w = rsel.startsWith('pos') ? sim.posW[+rsel.slice(3)] : POOL.map(m => m === rsel ? 1 : 0), M = D.mk, sg = (c, x) => sig(c[0] + c[1] * x), ex = f => sim.P.reduce((s, p, j) => s + w[j] * f(p), 0), pm = ex(p => p), id = s => `r-${rsel}-${s}`;
-  let r = row(id('wA'), `Gana el mapa ${sA}`, pm, id('wB')) + row(id('wB'), `Gana el mapa ${sB}`, 1 - pm, id('wA'));
-  r += row(id('hAm'), `${sA} −3,5 rondas`, ex(p => sg(M.margin['4'], logit(p))), id('hBp')) + row(id('hBp'), `${sB} +3,5 rondas`, 1 - ex(p => sg(M.margin['4'], logit(p))), id('hAm'));
-  r += row(id('hBm'), `${sB} −3,5 rondas`, ex(p => sg(M.margin['4'], -logit(p))), id('hAp')) + row(id('hAp'), `${sA} +3,5 rondas`, 1 - ex(p => sg(M.margin['4'], -logit(p))), id('hBm'));
-  for (const L of ['20.5', '21.5', '22.5']) { const po = ex(p => sg(M.total[L], Math.abs(logit(p)))), l = L.replace('.', ','); r += row(id('o' + L), `Más de ${l} rondas`, po, id('u' + L)) + row(id('u' + L), `Menos de ${l} rondas`, 1 - po, id('o' + L)); }
-  const ot = ex(p => sg(M.total['24.5'], Math.abs(logit(p)))); r += row(id('ot'), 'Hay prórroga', ot, id('no')) + row(id('no'), 'No hay prórroga', 1 - ot, id('ot'));
-  const posBtns = Array.from({length: NP}, (_, i) => `<button data-rpos="pos${i}" aria-pressed="${rsel === 'pos' + i}">${bo === 1 ? 'Mapa del partido' : 'Mapa ' + (i + 1)}</button>`).join('');
-  const mapOpts = `<option value="">Mapa concreto…</option>` + POOL.map(m => `<option value="${esc(m)}"${m === rsel ? ' selected' : ''}>${esc(m)}</option>`).join('');
-  out.push(panel('vrd', 'Rondas en un mapa', 'Antes del veto elige la posición; cuando se sepan los mapas, el mapa concreto. El total de rondas es casi la media histórica: el modelo apenas aporta ahí.', `<div class="rs">${posBtns}<select id="rsel" aria-label="Elegir un mapa concreto">${mapOpts}</select></div>${tbl(r)}`, true));
-  // players
+  const hA = ex(p => sg(M.margin['4'], logit(p))), hB = ex(p => sg(M.margin['4'], -logit(p))), ot = ex(p => sg(M.total['24.5'], Math.abs(logit(p))));
+  let rr = pair2(sel(id('wA'), tA, pm, id('wB')), sel(id('wB'), tB, 1 - pm, id('wA')), 'Gana el mapa')
+    + pair2(sel(id('hAm'), `${tA} −3,5`, hA, id('hBp')), sel(id('hBp'), `${tB} +3,5`, 1 - hA, id('hAm')), 'Hándicap de rondas')
+    + pair2(sel(id('hBm'), `${tB} −3,5`, hB, id('hAp')), sel(id('hAp'), `${tA} +3,5`, 1 - hB, id('hBm')));
+  for (const L of ['20.5', '21.5', '22.5']) { const po = ex(p => sg(M.total[L], Math.abs(logit(p)))), l = L.replace('.', ','); rr += pair2(sel(id('o' + L), `Más de ${l}`, po, id('u' + L)), sel(id('u' + L), `Menos de ${l}`, 1 - po, id('o' + L)), L === '20.5' ? 'Total de rondas' : ''); }
+  rr += pair2(sel(id('ot'), 'Sí', ot, id('no')), sel(id('no'), 'No', 1 - ot, id('ot')), 'Prórroga');
+  const posBtns = Array.from({length: NP}, (_, i) => `<button data-rpos="pos${i}" aria-pressed="${rsel === 'pos' + i}">${bo === 1 ? 'El mapa' : 'Mapa ' + (i + 1)}</button>`).join('');
+  s2 += mkt('vrd', 'Rondas en un mapa', `<div class="rs"><div class="seg" role="group" aria-label="Posición del mapa">${posBtns}</div><select class="in" id="rsel" aria-label="Elegir un mapa concreto"><option value="">Mapa concreto…</option>${POOL.map(m => `<option value="${esc(m)}"${m === rsel ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></div>${rr}`, true,
+    'El total de rondas apenas mejora a la media histórica.');
+  // jugadores
   const pls = [[A, 1, 'A'], [B, -1, 'B']].flatMap(([t, s, n]) => t.players.map((p, i) => ({p, s, n, i, t})));
   const scopes = bo === 1 ? [['m1', 'El mapa']] : [['m12', 'Mapas 1 y 2'], ['m1', 'Mapa 1'], ['ser', 'Toda la serie']];
   const R = rng(hash(CUR + 'tf')), plist = pathLens(sim), ptot = plist.reduce((x, [, v]) => x + v, 0), sd = D.meta.kills.sd;
   const kps = pls.map(o => { const k = kpm(o.p, sim.P, o.s); return sim.pos.map(rw => rw.reduce((x, ww, j) => x + ww * k[j], 0)); }), wins = new Array(pls.length).fill(0);
   for (let n = 0; n < 4000; n++) { let u = R() * ptot, L = plist[plist.length - 1][0].length; for (const [s, v] of plist) { u -= v; if (u <= 0) { L = s.length; break; } }
     let bi = 0, bv = -1e9; kps.forEach((kp, i) => { let m = 0; for (let q = 0; q < L; q++) m += kp[q]; const v = m + sd * Math.sqrt(L) * gauss(R); if (v > bv) { bv = v; bi = i; } }); wins[bi]++; }
-  const tf = pls.map((o, i) => [o, wins[i] / 4000]).sort((x, y) => y[1] - x[1]);
-  out.push(panel('vk', 'Kills de un jugador', 'Pon la línea de tu casa y sus dos cuotas. Tiene en cuenta cuántos mapas pueden jugarse.', `<div id="kcalc"><div class="kc"><div><label for="kp">Jugador</label><select id="kp">${pls.map(o => `<option value="${o.n}|${o.i}">${esc(o.p.nick)} (${esc(short(o.t.name))})</option>`).join('')}</select></div>
-      <div><label for="ks">Ámbito</label><select id="ks">${scopes.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
-      <div><label for="kl">Línea</label><input id="kl" inputmode="decimal" autocomplete="off"></div><div><label for="ko">Cuota «más»</label><input id="ko" inputmode="decimal" autocomplete="off" placeholder="—"></div><div><label for="ku">Cuota «menos»</label><input id="ku" inputmode="decimal" autocomplete="off" placeholder="—"></div></div>
-      <div class="kout" id="kout"></div></div><h3 style="font-size:20px;margin:16px 0 4px">Más kills de la serie</h3><p class="note">Simula el número de mapas y las kills de cada jugador con su error típico.</p>${tbl(tf.map(([o, p]) => row(`tf-${o.n}${o.i}`, `<span class="c${o.n === 'A' ? 'a' : 'b'}">${esc(o.p.nick)}</span>`, p)).join(''))}`, true));
-  $('#mkg').innerHTML = out.join('');
+  const tfA = pls.map((o, i) => [o, wins[i] / 4000]).filter(([o]) => o.n === 'A').sort((x, y) => y[1] - x[1]), tfB = pls.map((o, i) => [o, wins[i] / 4000]).filter(([o]) => o.n === 'B').sort((x, y) => y[1] - x[1]);
+  const tfRows = Array.from({length: Math.max(tfA.length, tfB.length)}, (_, i) => { const c = (x, cl) => x ? sel(`tf-${x[0].n}${x[0].i}`, `<span class="${cl}">${esc(x[0].p.nick)}</span>`, x[1]) : '<span></span>'; return `<div class="sels" style="margin-top:8px">${c(tfA[i], 'at')}${c(tfB[i], 'bt')}</div>`; }).join('');
+  const kc = `<div id="kcalc"><div class="kc"><div><label for="kp">Jugador</label><select class="in" id="kp">${pls.map(o => `<option value="${o.n}|${o.i}">${esc(o.p.nick)} (${esc(disp(o.t.name))})</option>`).join('')}</select></div>
+      <div><label for="ks">Ámbito</label><select class="in" id="ks">${scopes.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+      <div><label for="kl">Línea</label><input class="in" id="kl" inputmode="decimal" autocomplete="off"></div><div><label for="ko">Cuota «más»</label><input class="in" id="ko" inputmode="decimal" autocomplete="off" placeholder="—"></div><div><label for="ku">Cuota «menos»</label><input class="in" id="ku" inputmode="decimal" autocomplete="off" placeholder="—"></div></div>
+      <div class="kout" id="kout"></div></div>`;
+  const s3 = mkt('vk', 'Kills de un jugador', kc, true, 'Pon la línea de tu casa y sus dos cuotas. Tiene en cuenta cuántos mapas pueden jugarse.') + mkt('vtf', 'Más kills de la serie', tfRows, true);
+  $('#mkg').innerHTML = `<div style="display:grid;gap:16px"><section class="card grp"><h3>Serie</h3>${s1}</section>${bo > 1 ? '' : `<section class="card grp"><h3>Jugadores</h3>${s3}</section>`}</div>
+    <div style="display:grid;gap:16px"><section class="card grp"><h3>Mapas</h3>${s2}</section>${bo > 1 ? `<section class="card grp"><h3>Jugadores</h3>${s3}</section>` : ''}</div>`;
   kcalc(true);
-  // summary
+  if (OPENSEL && PROBS[OPENSEL]) openEditor(OPENSEL, false); else OPENSEL = null;
   const favA = sim.pA >= .5, fv = favA ? A : B, best = Object.entries(sc).filter(([, v]) => v > 1e-9).sort((x, y) => y[1] - x[1])[0];
   const nm2 = {}; for (const s in sc) { const [x, y] = s.split('-').map(Number); nm2[x + y] = (nm2[x + y] || 0) + sc[s]; }
-  const mostN = Object.entries(nm2).sort((x, y) => y[1] - x[1])[0], pv = j => bo === 1 ? sim.dec[j] : sim.played[j], topM = POOL.map((m, j) => [m, pv(j)]).sort((x, y) => y[1] - x[1]).slice(0, 2);
+  const mostN = Object.entries(nm2).sort((x, y) => y[1] - x[1])[0], pv = j => bo === 1 ? sim.dec[j] : sim.played[j], topM = POOL.map((m, j) => [m, pv(j)]).sort((x, y) => y[1] - x[1]);
   const [ba, bb] = best[0].split('-').map(Number);
-  $('#resumen').innerHTML = LAST.fx && LAST.fx.done ? 'La serie ya ha terminado.' : `Según el modelo, <b class="${favA ? 'ca' : 'cb'}">${esc(fv.name)}</b> gana el ${pc(Math.max(sim.pA, 1 - sim.pA))} de las veces. El marcador más probable es ${esc(short(ba > bb ? A.name : B.name))} ${Math.max(ba, bb)}-${Math.min(ba, bb)} (${pc(best[1])})${bo > 1 ? `, lo más probable es que se jueguen ${mostN[0]} mapas (${pc(mostN[1])})` : ''} y ${LAST.fx ? 'los mapas son los del veto' : `los mapas con más opciones son ${esc(topM[0][0])} y ${esc(topM[1][0])}`}.`;
+  $('#resumen').innerHTML = LAST.fx && LAST.fx.done ? 'La serie ya ha terminado.' : `<b class="${favA ? 'at' : 'bt'}">${esc(disp(fv.name))}</b> gana el ${pc(Math.max(sim.pA, 1 - sim.pA))} de las veces. Lo más probable: ${esc(disp(ba > bb ? A.name : B.name))} ${Math.max(ba, bb)}-${Math.min(ba, bb)} (${pc(best[1])})${bo > 1 ? ` y ${mostN[0]} mapas (${pc(mostN[1])})` : ''}.${LAST.fx ? '' : ` Mapas con más opciones: ${esc(topM[0][0])} y ${esc(topM[1][0])}.`}`;
   renderDisc();
 }
 function renderDisc() {
-  const typed = Object.keys(PROBS).filter(id => oddOf(id) > 1);
-  const list = Object.entries(PROBS).filter(([id, e]) => e.pair && oddOf(id) > 1 && oddOf(e.pair) > 1).map(([id, e]) => ({id, e, o: oddOf(id), ...blend(e.p, oddOf(id), oddOf(e.pair))})).filter(x => x.ev >= .05).sort((x, y) => y.ev - x.ev).slice(0, 5);
-  $('#disc').innerHTML = `<h3>Dónde discrepa el modelo</h3>` + (!typed.length
-    ? '<p style="margin:4px 0 0">Escribe en «Tu cuota» las dos cuotas de un mercado (por ejemplo, las dos de «Ganador del partido»). Con ellas se calcula la probabilidad del mercado sin margen, se mezcla 70 % mercado y 30 % modelo, y aquí aparece lo que supere un +5 % de valor esperado.</p>'
-    : !list.length ? `<p style="margin:4px 0 0">Con las ${typed.length} cuotas que has puesto, el modelo no discrepa del mercado lo suficiente (+5 %) en ninguna. Recuerda poner las dos cuotas de cada mercado.</p>`
-    : `<ol>${list.map(x => `<li>${x.e.label}: cuota ${nf(x.o, 2)} · modelo ${pc(x.e.p)} · mercado ${pc(x.mk)} → <span class="pos">${evTxt(x.ev)}</span></li>`).join('')}</ol><p class="mut" style="margin:6px 0 0;font-size:14px">Cuando el modelo se aleja mucho de una casa grande, lo normal es que el que se equivoca sea el modelo.</p>`);
+  const typed = Object.keys(PROBS).filter(id => oddOf(id) > 1), box = $('#disc');
+  box.hidden = !typed.length; if (!typed.length) return;
+  const list = Object.keys(PROBS).map(id => ({id, v: valOf(id)})).filter(x => x.v && !x.v.need && !x.v.solo && x.v.ev >= .05).sort((x, y) => y.v.ev - x.v.ev).slice(0, 5);
+  box.innerHTML = `<h3>Dónde discrepa el modelo</h3>` + (!list.length ? `<p class="mut">Con las cuotas que has puesto no hay ninguna selección por encima de +5 %. Recuerda poner las dos cuotas de cada mercado.</p>`
+    : `<ol>${list.map(x => `<li>${PROBS[x.id].label}: cuota ${nf(oddOf(x.id), 2)} · modelo ${pc(PROBS[x.id].p)} · mercado ${pc(x.v.mk)} → <span class="pos">${x.v.txt}</span></li>`).join('')}</ol><p class="mut sm" style="margin-top:6px">Si el modelo se aleja mucho de una casa grande, lo normal es que se equivoque el modelo.</p>`);
 }
 function kcalc(reset) {
   if (!LAST || !$('#kp')) return;
   const {A, B, sim} = LAST, [n, i] = $('#kp').value.split('|'), side = n === 'A' ? 1 : -1, p = (side > 0 ? A : B).players[+i], sc = $('#ks').value;
-  const smp = killSamples(p, side, sim, sc, 6000, hash(CUR + p.id + sc)), arr = Array.from(smp).sort((x, y) => x - y), mean = arr.reduce((x, y) => x + y, 0) / arr.length;
+  const arr = Array.from(killSamples(p, side, sim, sc, 6000, hash(CUR + p.id + sc))).sort((x, y) => x - y), mean = arr.reduce((x, y) => x + y, 0) / arr.length;
   if (reset) $('#kl').value = '';
   const def = Math.floor(mean) + .5; $('#kl').placeholder = nf(def, 1);
   const L = num($('#kl').value) > 0 ? num($('#kl').value) : def, pO = arr.filter(x => x > L).length / arr.length, oo = num($('#ko').value), ou = num($('#ku').value);
-  const v = (pp, o, q) => !(o > 1) ? '—' : !(q > 1) ? 'pon la otra cuota' : (b => `<span class="${b.ev >= .05 ? 'pos' : 'neg'}">${evTxt(b.ev)}</span> (mercado ${pc(b.mk)})`)(blend(pp, o, q));
-  $('#kout').innerHTML = `Esperado: <b>${nf(mean)}</b> kills (habitual ${Math.max(0, Math.round(arr[Math.floor(arr.length * .25)]))}–${Math.round(arr[Math.floor(arr.length * .75)])}).<br>
+  const v = (pp, o, q) => !(o > 1) ? '—' : !(q > 1) ? 'pon la otra cuota' : (b => `<span class="${b.ev >= .05 ? 'pos' : 'mut'}">${evTxt(b.ev)}</span> (mercado ${pc(b.mk)})`)(blend(pp, o, q));
+  $('#kout').innerHTML = `Esperado <b>${nf(mean)}</b> kills (habitual ${Math.max(0, Math.round(arr[Math.floor(arr.length * .25)]))}–${Math.round(arr[Math.floor(arr.length * .75)])}).<br>
     Más de ${nf(L, 1)}: <b>${pc(pO)}</b> · justa ${fair(pO)} · valor ${v(pO, oo, ou)}<br>Menos de ${nf(L, 1)}: <b>${pc(1 - pO)}</b> · justa ${fair(1 - pO)} · valor ${v(1 - pO, ou, oo)}`;
 }
 
-/* ---------- players, history, upcoming, registry ---------- */
+/* ---------- jugadores, historial, próximos, registro, método ---------- */
 function renderPlayers(A, B, sim) {
   const q = D.pm.res_kills;
-  $('#plsub').textContent = `Kills esperadas por mapa (el número grande) y su rango habitual, en el que cae la mitad de los mapas. Una sola partida varía mucho: el error medio es de ±${nf(D.meta.kills.mae)} kills por mapa.`;
-  $('#players').innerHTML = [[A, 1, colA(), 'a'], [B, -1, colB(), 'b']].map(([t, side, col, c]) => `<div><div class="th">${crest(t.name, col, '')}<h3>${esc(t.name)}</h3>
-    <button class="edl" data-team="${esc(t.name)}">${t.custom ? 'Editar alineación' : 'Cambiar alineación'}</button>${t.custom ? `<button class="edl" data-reset="${esc(t.name)}">Restablecer</button><span class="mod">Alineación cambiada</span>` : ''}${t.players.length < 5 ? `<span class="mod">Alineación incompleta (${t.players.length}/5)</span>` : ''}</div>
-    <div class="edit" data-for="${esc(t.name)}" hidden><span class="mut" style="font-size:14px">Escribe o elige cada jugador, por ejemplo un suplente. Su Elo y sus estadísticas entran en la predicción. Se borra solo a las 24 horas.</span>
-      ${[0, 1, 2, 3, 4].map(i => `<input list="plist" autocomplete="off" aria-label="Jugador ${i + 1} de ${esc(t.name)}" value="${t.players[i] ? esc(plabel(PB[t.players[i].id] || {...t.players[i], team: t.name})) : ''}">`).join('')}
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="edl" data-apply="${esc(t.name)}">Aplicar</button><span class="err"></span></div></div>
+  $('#plsub').textContent = `Por mapa, con su rango habitual. Error medio: ±${nf(D.meta.kills.mae)} kills por mapa.`;
+  $('#players').innerHTML = [[A, 1, 'a'], [B, -1, 'b']].map(([t, side, c]) => `<div><div class="th"><span class="stripe ${c}"></span>${teamLogo(t.name)}<h3>${esc(t.name)}</h3>
+    ${t.custom ? '<span class="mod">Alineación cambiada</span>' : ''}${t.players.length < 5 ? `<span class="mod">Incompleta (${t.players.length}/5)</span>` : ''}
+    <span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-team="${esc(t.name)}">Cambiar alineación</button>${t.custom ? `<button class="btn" data-reset="${esc(t.name)}">Restablecer</button>` : ''}</span></div>
+    <div class="edit" data-for="${esc(t.name)}" hidden><span class="mut sm">Escribe o elige cada jugador, por ejemplo un suplente. Se borra a las 24 horas.</span>
+      ${[0, 1, 2, 3, 4].map(i => `<input class="in" list="plist" autocomplete="off" aria-label="Jugador ${i + 1} de ${esc(t.name)}" value="${t.players[i] ? esc(plabel(PB[t.players[i].id] || {...t.players[i], team: t.name})) : ''}">`).join('')}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn pri" data-apply="${esc(t.name)}">Aplicar</button><span class="err"></span></div></div>
+    <div class="scroll"><table class="pt"><thead><tr><th>Jugador</th><th>Kills/mapa</th><th>Rango</th><th>ADR</th><th>KAST</th><th>K/D</th><th title="Kills esperadas en toda la serie">Serie</th></tr></thead><tbody>
     ${t.players.map(p => { const r = proj(p, sim, side);
-      return `<div class="pc"><div><span class="pn">${esc(p.nick)}</span>${p.cc ? `<span class="cc">${esc(p.cc)}</span>` : ''}</div>
-      <div class="ks"><b class="c${c}">${nf(r.km)}</b><div>kills/mapa · ${Math.max(0, Math.round(r.km + q['0.25']))}–${Math.round(r.km + q['0.75'])}</div></div>
-      <div class="ps"><span>ADR <b>${r.adr.toFixed(0)}</b></span><span>KAST <b>${r.kast.toFixed(0)} %</b></span><span>K/D <b>${nf(r.kd, 2)}</b></span><span>Kills esperadas en la serie <b>${nf(r.K)}</b></span></div></div>`; }).join('')}</div>`).join('');
+      return `<tr><td><b>${esc(p.nick)}</b>${p.cc ? `<span class="cc">${esc(p.cc)}</span>` : ''}</td><td class="k ${c}t"><b class="${c}t">${nf(r.km)}</b></td><td>${Math.max(0, Math.round(r.km + q['0.25']))}–${Math.round(r.km + q['0.75'])}</td><td>${r.adr.toFixed(0)}</td><td>${r.kast.toFixed(0)} %</td><td>${nf(r.kd, 2)}</td><td>${nf(r.K)}</td></tr>`; }).join('')}
+    </tbody></table></div></div>`).join('');
 }
 function results(list, me) {
   return list.map(s => { const [d, t1, t2, s1, s2, ev, bo] = s, home = t1 === me, op = home ? t2 : t1, a = home ? s1 : s2, b = home ? s2 : s1;
-    return `<li><span class="tag ${a > b ? 'W' : 'L'}">${a}-${b}</span><span class="w">vs ${esc(op)}</span><span class="mut nw">${fd(d)}</span><span class="ev">${esc(D.events[ev])} · Bo${bo}</span></li>`; }).join('') || '<li class="mut">Sin series registradas</li>';
+    return `<li><span class="tag ${a > b ? 'W' : 'L'}">${a}-${b}</span><span class="w">vs ${esc(op)}</span><span class="mut nw sm">${fd(d)}</span><span class="ev">${esc(D.events[ev])} · Bo${bo}</span></li>`; }).join('') || '<li class="mut">Sin series registradas</li>';
 }
 function renderHistory(A, B, h2h, wa) {
   const mine = n => D.series.filter(s => s[1] === n || s[2] === n).slice(-8).reverse();
-  const hh = h2h.map(s => { const [d, t1, , s1, s2, ev, bo2, , mm] = s, aIs1 = t1 === A.name, a = aIs1 ? s1 : s2, b = aIs1 ? s2 : s1;
-    const maps = mm.map(([m, x, y]) => { const ma = aIs1 ? x : y, mb = aIs1 ? y : x; return `${esc(m)} <span class="${ma > mb ? 'ca' : 'cb'}">${ma}-${mb}</span>`; }).join(' · ');
-    return `<li><span class="tag ${a > b ? 'W' : 'L'}">${a}-${b}</span><span class="w ${a > b ? 'ca' : 'cb'}">Gana ${esc(a > b ? A.name : B.name)}</span><span class="mut nw">${fd(d)}</span><span class="ev">${esc(D.events[ev])} · Bo${bo2}${maps ? '<br>' + maps : ''}</span></li>`; }).join('');
-  $('#hist').innerHTML = `<div><div class="th">${crest(A.name, colA(), '')}<h3>${esc(A.name)}</h3></div><ul class="ls">${results(mine(A.name), A.name)}</ul></div>
-    <div><div class="th"><h3>Enfrentamientos: <span class="ca">${wa}</span>–<span class="cb">${h2h.length - wa}</span></h3></div><ul class="ls">${hh || '<li class="mut">No se han enfrentado en los últimos 24 meses</li>'}</ul></div>
-    <div><div class="th">${crest(B.name, colB(), '')}<h3>${esc(B.name)}</h3></div><ul class="ls">${results(mine(B.name), B.name)}</ul></div>`;
+  const hh = h2h.map(s => { const [d, t1, , s1, s2, ev, bo2, , mm] = s, aIs1 = t1 === A.name, a = aIs1 ? s1 : s2, b = aIs1 ? s2 : s1, aw = a > b;
+    const maps = mm.map(([m, x, y]) => { const ma = aIs1 ? x : y, mb = aIs1 ? y : x; return `${esc(m)} <span class="${ma > mb ? 'at' : 'bt'}">${Math.max(ma, mb)}-${Math.min(ma, mb)}</span>`; }).join(' · ');
+    return `<li><span class="tag ${aw ? 'TA' : 'TB'}">${Math.max(a, b)}-${Math.min(a, b)}</span><span class="w ${aw ? 'at' : 'bt'}">${esc(disp(aw ? A.name : B.name))}</span><span class="mut nw sm">${fd(d)}</span><span class="ev">${esc(D.events[ev])} · Bo${bo2}${maps ? '<br>' + maps : ''}</span></li>`; }).join('');
+  $('#hist').innerHTML = `<div><div class="th"><span class="stripe"></span>${teamLogo(A.name)}<h3>${esc(A.name)}</h3></div><ul class="ls">${results(mine(A.name), A.name)}</ul></div>
+    <div><div class="th"><h3>Cara a cara <span class="at">${wa}</span>–<span class="bt">${h2h.length - wa}</span></h3></div><ul class="ls">${hh || '<li class="mut">No se han enfrentado en 24 meses</li>'}</ul></div>
+    <div><div class="th"><span class="stripe b"></span>${teamLogo(B.name)}<h3>${esc(B.name)}</h3></div><ul class="ls">${results(mine(B.name), B.name)}</ul></div>`;
 }
 function bestOdds(odds) {
   const bk = Object.entries(odds || {}).filter(([, o]) => o && o[0] > 1 && o[1] > 1);
@@ -664,13 +697,13 @@ function renderUpcoming() {
     const ok = f.team1 in BY && f.team2 in BY, b = bestOdds(f.odds), mp = ok ? simulate(T[BY[f.team1]], T[BY[f.team2]], 3, 2000).pA : null;
     const ev = mp != null && b.mk != null && b.best[0][0] ? [blend(mp, b.best[0][0], b.best[1][0]).ev, blend(1 - mp, b.best[1][0], b.best[0][0]).ev] : null;
     const flag = mp != null && b.mk != null && Math.abs(mp - b.mk) >= .08 ? '<span class="flag">El modelo discrepa</span>' : '';
-    const evs = ev ? ev.map((e, k) => e >= .05 ? `<b class="pos">${evTxt(e)} ${esc(short(k ? f.team2 : f.team1))}</b>` : '').filter(Boolean).join(' · ') || '<b>no</b>' : '<b>—</b>';
-    return `<div class="fx"><div class="when">${fdt(f.start)}<small>${esc(f.tournament || '')}</small></div>
-      <div><div class="tm"><span class="ca">${esc(f.team1)}</span> <span class="mut" style="font-size:16px">vs</span> <span class="cb">${esc(f.team2)}</span>${flag}</div>
+    const evs = ev ? ev.map((e, k) => e >= .05 ? `<b class="pos">${evTxt(e)} ${esc(disp(k ? f.team2 : f.team1))}</b>` : '').filter(Boolean).join(' · ') || '<b>no</b>' : '<b>—</b>';
+    return `<div class="fx"><div><div>${fdt(f.start)}</div><div class="mut sm">${esc(f.tournament || '')}</div></div>
+      <div><div class="tm"><span class="at">${esc(f.team1)}</span> <span class="mut">vs</span> <span class="bt">${esc(f.team2)}</span>${flag}</div>
       <div class="cols"><span>Modelo <b>${mp == null ? '—' : pc(mp) + ' · ' + pc(1 - mp)}</b></span><span>Mercado (${b.ref}) <b>${b.mk == null ? '—' : pc(b.mk) + ' · ' + pc(1 - b.mk)}</b></span>
       <span>Mejor cuota <b>${b.best[0][0] ? nf(b.best[0][0], 2) + ' · ' + nf(b.best[1][0], 2) : '—'}</b></span><span>Valor (+5 %) ${evs}</span></div></div>
-      ${ok ? `<button data-an="${i}">Analizar</button>` : '<span></span>'}</div>`;
-  }).join('') + (ODD.updated ? `<p class="mut" style="font-size:14px;margin:4px 0 0">Cuotas de OddsPapi actualizadas el ${fdt(ODD.updated)}.</p>` : '');
+      ${ok ? `<button class="btn pri" data-an="${i}">Analizar</button>` : '<span></span>'}</div>`;
+  }).join('') + (ODD.updated ? `<p class="mut sm">Cuotas de OddsPapi del ${fdt(ODD.updated)}.</p>` : '');
 }
 function renderRegistro() {
   const it = REG && REG.items || [];
@@ -684,38 +717,35 @@ function renderRegistro() {
     if (pr && x.market != null) { const e = [blend(x.p1, pr[0], pr[1]).ev, blend(1 - x.p1, pr[1], pr[0]).ev], s = e[0] >= e[1] ? 0 : 1;
       if (e[s] >= .05) { bets++; profit += (s === 0) === (y === 1) ? pr[s] - 1 : -1; if (x.close && x.close[s] > 1) { clv += pr[s] / x.close[s] - 1; nclv++; } } }
   }
-  const n = done.length, tiles = [[n, `predicciones con resultado (${it.length - done.length} pendientes o no Bo3)`], [n ? `${pc(hit / n)} · ${mn ? pc(mh / mn) : '—'}` : '—', 'acierto del favorito: modelo · mercado'],
-    [n && mn ? `${nf(ll / n, 3)} · ${nf(llm / mn, 3)}` : '—', 'log loss: modelo · mercado (más bajo es mejor)'],
-    [nclv ? `${evTxt(clv / nclv)}` : '—', n >= 100 && bets ? `CLV medio; beneficio ${profit >= 0 ? '+' : '−'}${nf(Math.abs(profit), 1)} u en ${bets} apuestas a Pinnacle` : 'CLV medio (el beneficio se muestra a partir de 100 partidos)']];
-  const rows = it.slice().sort((x, y) => (y.start || '').localeCompare(x.start || '')).slice(0, 15).map(x => `<tr><td>${fdt(x.start)}</td><td><span class="ca">${esc(x.team1)}</span> vs <span class="cb">${esc(x.team2)}</span></td><td>${pc(x.p1)}</td><td>${x.market != null ? pc(x.market) : '—'}</td><td>${x.result == null ? '<span class="mut">pendiente</span>' : !ok(x) ? '<span class="mut">no fue Bo3</span>' : `<span class="tag ${(x.p1 >= .5) === (x.result === 1) ? 'W' : 'L'}">${esc(x.score || '')}</span>`}</td></tr>`).join('');
-  $('#reg').innerHTML = `<div class="rst">${tiles.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="scroll"><table class="rg"><thead><tr><th>Fecha</th><th>Partido</th><th>Modelo (equipo 1)</th><th>Mercado</th><th>Resultado</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const n = done.length, tiles = [[n, `con resultado · ${it.length - done.length} sin resultado o no Bo3`], [n ? `${pc(hit / n)} · ${mn ? pc(mh / mn) : '—'}` : '—', 'acierto del favorito: modelo · mercado'],
+    [n && mn ? `${nf(ll / n, 3)} · ${nf(llm / mn, 3)}` : '—', 'log loss: modelo · mercado (más bajo, mejor)'],
+    [nclv ? evTxt(clv / nclv) : '—', n >= 100 && bets ? `CLV medio; ${profit >= 0 ? '+' : '−'}${nf(Math.abs(profit), 1)} u en ${bets} apuestas a Pinnacle` : 'CLV medio (beneficio a partir de 100 partidos)']];
+  const rows = it.slice().sort((x, y) => (y.start || '').localeCompare(x.start || '')).slice(0, 15).map(x => `<tr><td>${fdt(x.start)}</td><td><span class="at">${esc(x.team1)}</span> vs <span class="bt">${esc(x.team2)}</span></td><td>${pc(x.p1)}</td><td>${x.market != null ? pc(x.market) : '—'}</td><td>${x.result == null ? '<span class="mut">pendiente</span>' : !ok(x) ? '<span class="mut">no fue Bo3</span>' : `<span class="tag ${(x.p1 >= .5) === (x.result === 1) ? 'W' : 'L'}">${esc(x.score || '')}</span>`}</td></tr>`).join('');
+  $('#reg').innerHTML = `<div class="tiles">${tiles.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="scroll"><table class="rg"><thead><tr><th>Fecha</th><th>Partido</th><th>Modelo (equipo 1)</th><th>Mercado</th><th>Resultado</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function renderMethod() {
-  const t = D.meta.test, s = t.series, s1 = t.series_t1, e = t.elo_baseline, mk = D.meta.markets_eval || {}, k = D.meta.kills, c2 = x => nf(x, 3);
+  const t = D.meta.test, s = t.series, s1 = t.series_t1, e = t.elo_baseline, mk = D.meta.markets_eval || {}, k = D.meta.kills, c3 = x => nf(x, 3);
   $('#accp').textContent = pc(s.acc);
-  $('#msub').textContent = `Entrenado con datos hasta el ${fd(t.from)} y probado con ${t.n_series.toLocaleString('es-ES')} series jugadas del ${fd(t.from)} al ${fd(t.to)}, que el modelo no había visto.`;
-  $('#tiles').innerHTML = [[pc(s.acc, 1), `de las series las ganó el favorito del modelo (${pc(s1.acc, 1)} en tier 1)`, `Solo con el Elo: ${pc(e.acc, 1)}. La mejora es pequeña.`],
-    [c2(s.logloss), 'log loss de la serie (más bajo es mejor)', `Solo con el Elo: ${c2(e.logloss)}. Lanzar una moneda: 0,693.`],
-    [pc(t.pick_hit), 'de probabilidad tenían los mapas que se jugaron', `Si cada equipo juega sus mapas habituales: ${pc(t.pick_hit_baseline)}. Al azar: ${pc(2 / 7)}.`],
-    ['±' + nf(k.mae), 'kills de error medio por mapa y jugador', `Usando la media de todos los jugadores: ±${nf(k.mae_naive)}.`]].map(([v, l, sm]) => `<div><b>${v}</b><span>${l}</span><small>${sm}</small></div>`).join('');
-  $('#calib').innerHTML = `<table class="cal"><thead><tr><th>El modelo daba</th><th>Series</th><th>Media prevista</th><th>Ganó de verdad</th></tr></thead><tbody>${t.calibration.map(r => `<tr><td>${pc(r.lo)}–${pc(r.hi)}</td><td>${r.n}</td><td>${pc(r.pred)}</td><td>${pc(r.real)}</td></tr>`).join('')}</tbody></table>`;
+  $('#msub').textContent = `Probado con ${t.n_series.toLocaleString('es-ES')} series del ${fd(t.from)} al ${fd(t.to)} que el modelo no había visto.`;
+  $('#tiles').innerHTML = [[pc(s.acc, 1), `series ganadas por el favorito (${pc(s1.acc, 1)} en tier 1)`, `Solo con Elo: ${pc(e.acc, 1)}.`],
+    [c3(s.logloss), 'log loss de la serie (más bajo, mejor)', `Solo con Elo: ${c3(e.logloss)}. Moneda: 0,693.`],
+    [pc(t.pick_hit), 'probabilidad media de los mapas jugados', `Mapas habituales: ${pc(t.pick_hit_baseline)}. Azar: ${pc(2 / 7)}.`],
+    ['±' + nf(k.mae), 'kills de error por mapa y jugador', `Media general: ±${nf(k.mae_naive)}.`]].map(([v, l, sm]) => `<div><b>${v}</b><span>${l}</span><small>${sm}</small></div>`).join('');
+  $('#calib').innerHTML = `<table class="cal"><thead><tr><th>El modelo daba</th><th>Series</th><th>Previsto</th><th>Real</th></tr></thead><tbody>${t.calibration.map(r => `<tr><td>${pc(r.lo)}–${pc(r.hi)}</td><td>${r.n}</td><td>${pc(r.pred)}</td><td>${pc(r.real)}</td></tr>`).join('')}</tbody></table>`;
   const bri = key => mk[key] ? `${nf(mk[key][0], 4)} frente a ${nf(mk[key][1], 4)}` : '—';
-  $('#mkev').innerHTML = `<p style="margin:0 0 10px">Error (Brier, más bajo es mejor) frente a usar siempre la media histórica, en la prueba:</p><ul style="margin:0;padding-left:20px">
-    <li>Ganar un mapa por 4 o más rondas: ${bri('margin4')}.</li><li>Más de 21,5 rondas en un mapa: ${bri('total21.5')}. Prácticamente igual.</li><li>Prórroga: ${bri('total24.5')}. Prácticamente igual.</li>
-    <li>Kills por mapa: ±${nf(k.mae)} frente a ±${nf(k.mae_naive)} con la media general; desviación típica ${nf(k.sd)}.</li></ul>
-    <p style="margin:10px 0 0">Las estadísticas de jugadores y los mercados de rondas se validaron con pesos entrenados solo antes del periodo de prueba.</p>`;
-  $('#how').innerHTML = `<p><b>Quién gana cada mapa.</b> Regresión logística con la diferencia de Elo del equipo (ajustado por margen de rondas), el Elo medio de los cinco jugadores, el Elo de cada equipo en ese mapa, la forma reciente y la experiencia en el mapa. Una sola calibración, aplicada a cada mapa, hace que todos los números de la página salgan de la misma fuente.</p>
-  <p><b>Veto, mapas y serie.</b> Se simulan 6.000 vetos: cada equipo banea y elige según su probabilidad de ganar el mapa y lo a menudo que lo juega. Si no se indica quién empieza el veto, se sortea. De ahí salen la probabilidad de la serie, el marcador y el número de mapas. Con el veto fijado se usan los mapas reales; con resultados, cada mapa jugado cuenta como ganado o perdido.</p>
+  $('#mkev').innerHTML = `<p class="mut" style="margin-bottom:8px">Error Brier (más bajo, mejor) frente a la media histórica:</p><ul style="margin:0;padding-left:20px">
+    <li>Ganar un mapa por 4 o más rondas: ${bri('margin4')}.</li><li>Más de 21,5 rondas: ${bri('total21.5')}. Casi igual.</li><li>Prórroga: ${bri('total24.5')}. Casi igual.</li>
+    <li>Kills por mapa: ±${nf(k.mae)} frente a ±${nf(k.mae_naive)}; desviación típica ${nf(k.sd)}.</li></ul>`;
+  $('#how').innerHTML = `<p><b>Quién gana cada mapa.</b> Regresión logística con el Elo del equipo (ajustado por margen de rondas), el Elo medio de los cinco jugadores, el Elo del equipo en ese mapa, la forma reciente y la experiencia en el mapa. Una sola calibración, aplicada a cada mapa, hace que todos los números salgan de la misma fuente.</p>
+  <p><b>Veto, mapas y serie.</b> Se simulan 6.000 vetos: cada equipo banea y elige según su probabilidad de ganar el mapa y lo a menudo que lo juega. De ahí salen la serie, el marcador y el número de mapas. Con el veto fijado se usan los mapas reales; con resultados, cada mapa jugado cuenta como ganado o perdido.</p>
   <p><b>Jugadores.</b> Media móvil de kills, muertes, ADR y KAST por ronda, acercada a la media general si hay pocos mapas y ajustada según lo favorito que sea su equipo. Un suplente entra con su propio Elo y sus estadísticas.</p>
-  <p><b>Valor.</b> Se compara con el mercado: con las dos cuotas de un mercado se calcula su probabilidad sin margen y se mezcla 70 % mercado y 30 % modelo. Solo se marca lo que pasa de +5 %.</p>
-  <p><b>Lo que no sabe.</b> Si es LAN u online, suplentes que no metas a mano, cambios de parche o de pool posteriores a los datos (${fd(D.meta.data_end)}). Los próximos partidos se suponen Bo3. Los nombres de HLTV se emparejan con una lista de equivalencias; si un equipo no aparece, se indica «sin datos».</p>
-  <p><b>Datos guardados.</b> El veto y el directo se borran a las 12 horas, las alineaciones cambiadas a las 24 y las cuotas a las 48. Todo se guarda solo en tu navegador.</p>`;
-  $('#foot').innerHTML = `<p>Datos de partidos: <a href="https://www.kaggle.com/datasets/ektarr/counter-strike-pro-matches" target="_blank" rel="noopener">«CS2 Professional Esports Matches»</a> de ektarr (Kaggle), recopilado de HLTV.org, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>; los datos de esta web se comparten con la misma licencia. Estadísticas de HLTV vía <a href="https://github.com/StrandedPond/hltv_scraper" target="_blank" rel="noopener">StrandedPond/hltv_scraper</a>. Cuotas de OddsPapi.</p>
-    <p>Proyecto no oficial, sin relación con Valve, HLTV, ninguna casa de apuestas ni ningún equipo. Escudos, iniciales e ilustraciones son propios. +18 · Juego responsable: <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · Código en <a href="https://github.com/alfredobrocalserrano/predictor-cs2" target="_blank" rel="noopener">GitHub</a>.</p>`;
+  <p><b>Lo que no sabe.</b> Si es LAN u online, suplentes que no metas a mano, cambios de parche o de pool posteriores al ${fd(D.meta.data_end)}. Los próximos partidos se suponen Bo3.</p>
+  <p><b>Datos guardados.</b> Solo en tu navegador. El veto y el directo se borran a las 12 horas, las alineaciones a las 24 y las cuotas a las 48.</p>`;
+  $('#foot').innerHTML = `<p>Datos hasta el ${fd(D.meta.data_end)} · ${T.length} equipos. Partidos: <a href="https://www.kaggle.com/datasets/ektarr/counter-strike-pro-matches" target="_blank" rel="noopener">«CS2 Professional Esports Matches»</a> de ektarr (Kaggle), recopilado de HLTV.org, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>; los datos de esta web se comparten con la misma licencia. Estadísticas de HLTV vía <a href="https://github.com/StrandedPond/hltv_scraper" target="_blank" rel="noopener">StrandedPond/hltv_scraper</a>. Cuotas de OddsPapi.</p>
+    <p>Proyecto no oficial, sin relación con Valve, HLTV, ninguna casa de apuestas ni ningún equipo. +18 · Juego responsable: <a href="https://www.jugarbien.es" target="_blank" rel="noopener">jugarbien.es</a> · Código en <a href="https://github.com/alfredobrocalserrano/predictor-cs2" target="_blank" rel="noopener">GitHub</a>.</p>`;
 }
 
-/* ---------- main render ---------- */
-const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/* ---------- main ---------- */
 const hashFor = () => `${slug(st.a)}-vs-${slug(st.b)}-bo${st.bo}`;
 function parseHash() {
   const m = decodeURIComponent(location.hash.slice(1)).match(/^(.+)-vs-(.+)-bo([135])$/); if (!m) return false;
@@ -727,28 +757,28 @@ function showTab(t) {
   $$('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); save();
 }
 function render() {
-  if (st.a === st.b) { $('#terr').textContent = 'Elige dos equipos distintos.'; return; }
+  if (st.a === st.b) { $('#terr').textContent = 'Elige dos equipos distintos.'; $('#ctl').hidden = false; return; }
   $('#terr').textContent = '';
   const A = eff(T[BY[st.a]]), B = eff(T[BY[st.b]]), bo = st.bo, fx = fixedOrder(), v = vetoState(), sim = simulate(A, B, bo, 6000, fx, v.first || '');
   LAST = {A, B, bo, sim, fx};
   try { if (location.hash.slice(1) !== hashFor()) history.replaceState(null, '', '#' + hashFor()); } catch (e) {}
   const h2h = D.series.filter(s => (s[1] === A.name && s[2] === B.name) || (s[1] === B.name && s[2] === A.name)).reverse(), wa = h2h.filter(s => (s[1] === A.name ? s[3] > s[4] : s[4] > s[3])).length;
-  renderFace(A, B, bo, sim, fx); renderWhy(A, B, sim); renderVeto(A, B, bo, fx); renderContext(A, B, h2h, wa); renderMaps(A, B, bo, sim, fx);
+  renderHead(A, B, bo, sim, fx); renderWhy(A, B, sim); renderIns(A, B, bo, sim, fx); renderVeto(A, B, bo, fx); renderMaps(A, B, bo, sim, fx); renderContext(A, B, h2h, wa);
   renderMarkets(); renderPlayers(A, B, sim); renderHistory(A, B, h2h, wa);
   save();
 }
-function fill() {
-  $('#ta').value = st.a; $('#tb').value = st.b;
-  $$('#bo button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.bo === st.bo));
-}
+function fill() { $('#ta').value = st.a; $('#tb').value = st.b; $$('#bo button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.bo === st.bo)); }
 function resolveTeam(v) {
   const q = v.trim().toLowerCase(); if (!q) return null;
   const ex = T.find(t => t.name.toLowerCase() === q); if (ex) return ex.name;
-  const hits = T.filter(t => t.name.toLowerCase().includes(q) || short(t.name).toLowerCase() === q); return hits.length ? hits[0].name : null;
+  const hits = T.filter(t => t.name.toLowerCase().includes(q) || disp(t.name).toLowerCase() === q); return hits.length ? hits[0].name : null;
 }
+const opt = u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
 async function load() {
-  const res = await fetch('data.json'); const rd = res.body.getReader(); const parts = []; let n = 0;
-  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; $('#note').textContent = 'Cargando datos… ' + Math.round(n / 1024) + ' KB'; }
+  const [res, im] = await Promise.all([fetch('data.json'), opt('img/imagenes.json')]);
+  if (im) IMGS = {equipos: im.equipos || {}, mapas: im.mapas || {}};
+  const rd = res.body.getReader(), parts = []; let n = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; $('#loading').textContent = 'Cargando datos… ' + Math.round(n / 1024) + ' KB'; }
   const buf = new Uint8Array(n); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
   D = JSON.parse(new TextDecoder().decode(buf)); T = D.teams; POOL = D.meta.pool; T.forEach((t, i) => BY[t.name] = i);
   for (const [id, nick, cc, elo, kpr, dpr, adr, kast, team] of D.pool_players || []) PB[id] = {id, nick, cc, elo, kpr, dpr, adr, kast, team};
@@ -756,15 +786,38 @@ async function load() {
   for (const p of Object.values(PB)) PLAB[plabel(p)] = p.id;
   const dl = document.createElement('datalist'); dl.id = 'plist'; dl.innerHTML = Object.keys(PLAB).sort((x, y) => x.localeCompare(y)).map(l => `<option value="${esc(l)}">`).join(''); document.body.appendChild(dl);
   $('#tlist').innerHTML = T.map((t, i) => `<option value="${esc(t.name)}" label="#${i + 1} · Elo ${t.elo.toFixed(0)}">`).join('');
-  $('#note').textContent = `Datos hasta el ${fd(D.meta.data_end)} · ${T.length} equipos`;
   if (!(st.a in BY)) st.a = T[0].name; if (!(st.b in BY)) st.b = T[1].name;
   parseHash(); fill(); showTab(st.tab || 'partido'); renderMethod(); render();
-  const opt = u => fetch(u, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
   [ODD, REG] = await Promise.all([opt('odds.json'), opt('predicciones.json')]);
   renderUpcoming(); renderRegistro();
 }
 
 /* ---------- events ---------- */
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function themeUI() {
+  const light = document.documentElement.dataset.theme === 'light';
+  $('#theme').innerHTML = light ? MOON : SUN; $('#theme').setAttribute('aria-label', light ? 'Usar tema oscuro' : 'Usar tema claro');
+  $('meta[name=theme-color]').content = light ? '#eef1f6' : '#0d1015';
+}
+themeUI();
+$('#theme').addEventListener('click', () => {
+  const light = document.documentElement.dataset.theme !== 'light';
+  if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem('cs2theme', light ? 'light' : 'dark'); } catch (e) {}
+  themeUI();
+});
+function toast(html, keep) {
+  const t = $('#toast'); t.innerHTML = html; t.hidden = false; clearTimeout(toast.h);
+  const i = t.querySelector('input'); if (i) i.select();
+  toast.h = setTimeout(() => { t.hidden = true; }, keep ? 9000 : 2200);
+}
+$('#share').addEventListener('click', async () => {
+  const base = location.hostname.endsWith('github.io') ? location.origin + location.pathname : PUB, url = base + '#' + hashFor();
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({title: document.title, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } catch (e) { toast(`<input readonly value="${esc(url)}" aria-label="Enlace del partido">`, true); }
+});
+$('#mbar').addEventListener('click', () => { const c = $('#ctl'), open = c.hidden; c.hidden = !open; $('#mbar').setAttribute('aria-expanded', open); $('#mbar .chg').textContent = open ? 'Cerrar ▴' : 'Cambiar ▾'; if (open) $('#ta').focus(); });
 for (const [id, key] of [['#ta', 'a'], ['#tb', 'b']]) {
   const el = $(id);
   el.addEventListener('focus', () => el.select());
@@ -773,14 +826,8 @@ for (const [id, key] of [['#ta', 'a'], ['#tb', 'b']]) {
 }
 $('#swap').addEventListener('click', () => { [st.a, st.b] = [st.b, st.a]; fill(); render(); });
 $$('#bo button').forEach(b => b.addEventListener('click', () => { st.bo = +b.dataset.bo; fill(); render(); }));
-$$('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); $('.tabs').scrollIntoView({block: 'start'}); }));
+$$('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); if ($('.tabs').getBoundingClientRect().top < 0) $('.tabs').scrollIntoView({block: 'start'}); }));
 $('#mods').addEventListener('click', e => { if (e.target.closest('#resetall')) { st.vt = null; delete st.lu[st.a]; delete st.lu[st.b]; render(); } });
-$('#face').addEventListener('click', e => {
-  if (!e.target.closest('#copy')) return;
-  const base = location.hostname.endsWith('github.io') ? location.origin + location.pathname : PUB, url = base + '#' + hashFor(), out = $('#copied');
-  const fallback = () => { out.innerHTML = `<input readonly value="${esc(url)}" aria-label="Enlace del partido">`; out.querySelector('input').select(); };
-  try { navigator.clipboard.writeText(url).then(() => { out.textContent = 'Enlace copiado'; }, fallback); } catch (err) { fallback(); }
-});
 $('#vetoui').addEventListener('change', e => { const s = e.target.closest('[data-slot]'); if (!s) return; const v = vetoState(); v.maps[+s.dataset.slot] = s.value; v.res = []; v.ts = Date.now(); render(); });
 $('#vetoui').addEventListener('click', e => {
   const v = vetoState();
@@ -789,17 +836,20 @@ $('#vetoui').addEventListener('click', e => {
   const b = e.target.closest('[data-res]'); if (!b || b.disabled) return;
   const i = +b.dataset.res; v.res = v.res.slice(0, i); if (b.dataset.v) v.res[i] = b.dataset.v; v.ts = Date.now(); render();
 });
+$('#mercados').addEventListener('click', e => {
+  const s = e.target.closest('.sel'); if (s) { openEditor(OPENSEL === s.dataset.id ? null : s.dataset.id, true); return; }
+  if (e.target.closest('[data-close]')) { openEditor(null); return; }
+  const b = e.target.closest('[data-rpos]'); if (b) { st.rmap = b.dataset.rpos; renderMarkets(); }
+});
 $('#mercados').addEventListener('input', e => {
   const t = e.target;
-  if (t.classList.contains('odd')) { const o = num(t.value), id = t.dataset.id; if (o > 1) ODDS[CUR + id] = {o, ts: Date.now()}; else delete ODDS[CUR + id]; save();
-    $$('#mercados tr[data-id]').forEach(tr => { const rid = tr.dataset.id; if (rid === id || (PROBS[rid] && PROBS[rid].pair === id)) tr.querySelector('.val').innerHTML = valHtml(rid); }); renderDisc(); }
+  if (t.id === 'oin') { const id = t.closest('.ed').dataset.for, o = num(t.value); if (o > 1) ODDS[CUR + id] = {o, ts: Date.now()}; else delete ODDS[CUR + id]; save(); refreshSel(id); }
   else if (t.closest('#kcalc')) kcalc(false);
 });
 $('#mercados').addEventListener('change', e => {
   if (e.target.id === 'rsel' && e.target.value) { st.rmap = e.target.value; renderMarkets(); }
   else if (e.target.id === 'kp' || e.target.id === 'ks') kcalc(true);
 });
-$('#mercados').addEventListener('click', e => { const b = e.target.closest('[data-rpos]'); if (b) { st.rmap = b.dataset.rpos; renderMarkets(); } });
 $('#mercados').addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.k) { if (d.open) OPEN.add(d.dataset.k); else OPEN.delete(d.dataset.k); } }, true);
 $('#players').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -821,8 +871,9 @@ $('#upl').addEventListener('click', e => {
   if (o[1][0] && !ODDS[k + 'ml-B']) ODDS[k + 'ml-B'] = {o: o[1][0], ts: Date.now()};
   fill(); render(); showTab('apuestas'); window.scrollTo({top: 0, behavior: 'smooth'});
 });
+document.addEventListener('click', e => { for (const d of $$('details.info[open]')) if (!d.contains(e.target)) d.open = false; });
 window.addEventListener('hashchange', () => { if (T && location.hash.slice(1) !== hashFor() && parseHash()) { fill(); render(); } });
-load().catch(e => { $('#note').textContent = 'No se pudieron cargar los datos: ' + e.message; });
+load().catch(e => { $('#face').innerHTML = `<p class="verdict">No se pudieron cargar los datos: ${esc(e.message)}</p>`; });
 }
 </script>
 </body>

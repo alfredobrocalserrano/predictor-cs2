@@ -2,14 +2,20 @@
 
 Web que predice partidos profesionales de **Counter-Strike 2**. Eliges dos equipos y el formato (Bo1, Bo3 o Bo5) y la página se organiza en pestañas:
 
-- **Cabecera**: probabilidad de ganar la serie, **por qué** (cuánto pesa cada factor, en puntos por mapa medio), número de mapas, marcador más probable y mapas que más se jugarán. Avisa de **confianza baja** si un equipo ha jugado pocos mapas, lleva más de 30 días sin jugar o tiene la alineación incompleta.
-- **Partido**: veto y directo (fijas los mapas, eliges quién empieza el veto y marcas quién gana cada mapa), lo que usa el modelo separado del contexto (VRS, cara a cara, último partido) y las tarjetas de cada mapa.
-- **Apuestas**: ganador, hándicap y total de mapas, ganador de cada mapa, marcador exacto, rondas en un mapa, kills de un jugador y quién hará más kills. Cada selección muestra su probabilidad y su cuota justa. Si escribes las dos cuotas de un mercado, el valor se calcula con una mezcla de 70 % mercado (sin margen) y 30 % modelo, y solo se marca a partir de +5 %. «Dónde discrepa el modelo» resume esos casos.
-- **Jugadores**: kills, ADR, KAST y K/D esperados, con su rango habitual, y un editor para meter suplentes.
+- **Cabecera**: el partido primero. Muestra los dos equipos con su probabilidad de ganar la serie. Avisa de **confianza baja** si un equipo ha jugado pocos mapas, lleva más de 30 días sin jugar o tiene la alineación incompleta. Los equipos y el formato se cambian desde la barra «Cambiar».
+- **Partido**:
+  - **por qué** (cuánto pesa cada factor, en puntos por mapa medio);
+  - número de mapas, marcador más probable y mapas que más se jugarán;
+  - veto y directo (fijas los mapas, eliges quién empieza el veto y marcas quién gana cada mapa);
+  - una tabla con todos los mapas;
+  - lo que usa el modelo separado del contexto (VRS, cara a cara, último partido).
+- **Apuestas**, organizadas como en una casa de apuestas: ganador, hándicap y total de mapas, ganador de cada mapa, marcador exacto, rondas en un mapa, kills de un jugador y quién hará más kills. Cada selección muestra su probabilidad y su cuota justa; al pulsarla puedes escribir la cuota de tu casa. Si pones las dos cuotas de un mercado, el valor se calcula con una mezcla de 70 % mercado (sin margen) y 30 % modelo, y solo se marca a partir de +5 %. «Dónde discrepa el modelo» resume esos casos.
+- **Jugadores**: tabla con kills, rango habitual, ADR, KAST y K/D esperados, y un editor para meter suplentes.
 - **Historial**: últimas series de cada equipo, enfrentamientos de los últimos 24 meses y el **registro de predicciones** (log loss frente al mercado y CLV; el beneficio solo se enseña a partir de 100 partidos).
 - **Método**: métricas calculadas en el pipeline, comparadas con un modelo solo de Elo, tabla de calibración y glosario.
 - **Próximos partidos con cuotas reales**: aparecen arriba cuando hay partidos (necesitan una clave gratuita de OddsPapi, ver abajo).
-- **Enlace por partido**: por ejemplo `#team-spirit-vs-furia-esports-bo3`, con un botón para copiarlo.
+- **Compartir**: cada partido tiene su enlace, por ejemplo `#team-spirit-vs-furia-esports-bo3`. Al compartirlo por WhatsApp sale una tarjeta con imagen (`docs/og.jpg`).
+- **Tema oscuro** por defecto, con opción de tema claro.
 
 Lo que guardas en el navegador caduca solo: el veto y el directo a las 12 horas, las alineaciones cambiadas a las 24 y las cuotas a las 48.
 
@@ -91,10 +97,16 @@ cd docs && python3 -m http.server 8000
 # abre http://localhost:8000
 ```
 
+## Imágenes propias (opcional)
+
+La web funciona sin imágenes. Si quieres logos o imágenes de mapas, súbelas a `docs/img/equipos/` y `docs/img/mapas/` con el nombre del equipo o del mapa en minúsculas y con guiones (por ejemplo `team-spirit.png` o `mirage.jpg`). El proceso `imagenes.yml` actualiza `docs/img/imagenes.json` y la web las enseña. Los nombres de cada equipo están en `docs/img/LEEME.md`.
+
+Los logos son marcas de cada equipo y las imágenes del juego son de Valve: asegúrate de que puedes usarlas (lo más seguro son capturas tuyas y los kits de prensa de los equipos).
+
 ## Datos y créditos
 
 - **Partidos y estadísticas de jugadores:** [CS2 Professional Esports Matches](https://www.kaggle.com/datasets/ektarr/counter-strike-pro-matches), por ektarr en Kaggle, recopilado de HLTV.org. Licencia CC BY-SA 4.0. `docs/data.json` es una obra derivada y se comparte con la misma licencia.
 - **Pick/ban, rondas CT/T y puntos VRS:** [StrandedPond/hltv_scraper](https://github.com/StrandedPond/hltv_scraper), a partir de HLTV.org.
-- Los escudos e ilustraciones de mapas son dibujos propios. No son logos oficiales, fotos ni imágenes del juego.
+- La web no incluye logos oficiales, fotos ni imágenes del juego; los colores de cada mapa son propios.
 
 Proyecto no oficial, sin relación con Valve, HLTV ni ningún equipo.
