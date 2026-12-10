@@ -112,6 +112,15 @@ input.odd{width:4.8em;text-align:right}
 .kc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}.kc>div:first-child{grid-column:span 2}.kc label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}.kc input,.kc select{width:100%}
 .kout{background:var(--pan);border-radius:8px;padding:10px 12px;font-size:15px}
 .warn{font-size:14px;color:var(--mut);margin:18px 0 0;max-width:90ch}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 12px}
+@media(max-width:1000px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tiers{grid-template-columns:minmax(0,1fr)}}
+.tier{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.tier h3{font-size:26px}.tier .rk{font-size:13px;color:var(--mut);margin-top:-8px}
+.pick{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.pick .kd{font-size:12px;font-weight:700;color:var(--mut)}.pick .lb{font-weight:600;line-height:1.35}.pick .nums{font-size:14px}.pick .nums b{font:700 20px "Barlow Condensed",sans-serif}
+.pick .in{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.mkval{border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;background:var(--card);padding:12px 16px;margin-bottom:22px;font-size:15px}
+.mkval ol{margin:6px 0 0;padding-left:20px}.thd{margin:0 0 4px}
 .sn{display:none}
 @media(max-width:600px){.ln{display:none}.sn{display:inline}table.mk{font-size:14px}table.mk th,table.mk td{padding:5px 4px}input.odd{width:4.2em}}
 </style>
@@ -119,6 +128,8 @@ input.odd{width:4.8em;text-align:right}
   <h2>Mercados: lo que es más probable que pase</h2>
   <p class="sub">Probabilidad del modelo y su cuota justa, es decir, la que no daría ganancia ni pérdida a largo plazo si el modelo acertara. Escribe la cuota de tu casa en «Tu cuota» y verás el valor esperado según el modelo. Las cuotas que escribas se guardan solo en tu navegador.</p>
   <div class="mk-top" id="mktop"></div>
+  <div id="mktiers"></div>
+  <div class="mkval" id="mkval"></div>
   <div class="mg" id="mkg"></div>
   <p class="warn">Las casas suelen tener más información que el modelo (alineaciones de última hora, estado de los equipos) y sus cuotas llevan margen. En partidos que el modelo no había visto, su favorito ganó el 62 % de las series. Úsalo como una opinión más, no como garantía. Juego responsable: solo mayores de 18 años. Más información en jugarbien.es.</p>
 </div></section>
@@ -254,11 +265,11 @@ function mapProbs(A, B) {
 }
 const SEQ = {1: [[0,'b'],[1,'b'],[0,'b'],[1,'b'],[0,'b'],[1,'b']], 3: [[0,'b'],[1,'b'],[0,'p'],[1,'p'],[0,'b'],[1,'b']], 5: [[0,'b'],[1,'b'],[0,'p'],[1,'p'],[0,'p'],[1,'p']]};
 function play(pl, need) {
-  const r = {win: 0, score: {}, played: pl.map(() => 0)};
-  (function rec(i, a, b, pr) {
-    if (a === need || b === need) { const k = a + '-' + b; r.score[k] = (r.score[k] || 0) + pr; if (a === need) r.win += pr; return; }
-    r.played[i] += pr; rec(i + 1, a + 1, b, pr * pl[i]); rec(i + 1, a, b + 1, pr * (1 - pl[i]));
-  })(0, 0, 0, 1);
+  const r = {win: 0, score: {}, paths: {}, played: pl.map(() => 0)};
+  (function rec(i, a, b, pr, s) {
+    if (a === need || b === need) { const k = a + '-' + b; r.score[k] = (r.score[k] || 0) + pr; r.paths[s] = pr; if (a === need) r.win += pr; return; }
+    r.played[i] += pr; rec(i + 1, a + 1, b, pr * pl[i], s + 'A'); rec(i + 1, a, b + 1, pr * (1 - pl[i]), s + 'B');
+  })(0, 0, 0, 1, '');
   return r;
 }
 function simulate(A, B, bo, N = 6000) {
@@ -267,7 +278,7 @@ function simulate(A, B, bo, N = 6000) {
   const sa = sh(A), sb = sh(B);
   const UA = P.map((p, j) => b1 * logit(p) + b2 * Math.log(sa[j])), UB = P.map((p, j) => -b1 * logit(p) + b2 * Math.log(sb[j]));
   const R = rng(hash(A.name + '|' + B.name + '|' + bo)), g = () => -Math.log(-Math.log(R()));
-  const out = {win: 0, score: {}, played: new Array(k).fill(0), pickA: new Array(k).fill(0), pickB: new Array(k).fill(0), dec: new Array(k).fill(0)};
+  const out = {win: 0, score: {}, paths: {}, played: new Array(k).fill(0), pickA: new Array(k).fill(0), pickB: new Array(k).fill(0), dec: new Array(k).fill(0)};
   const need = (bo + 1) / 2, NP = bo === 1 ? 1 : bo, zk = () => new Array(k).fill(0);
   out.pos = Array.from({length: NP}, zk); out.posW = Array.from({length: NP}, zk); out.posPl = new Array(NP).fill(0); out.posWin = new Array(NP).fill(0);
   for (let n = 0; n < N; n++) {
@@ -284,6 +295,7 @@ function simulate(A, B, bo, N = 6000) {
     const r = play(ord.map(j => P[j]), need);
     out.win += r.win; ord.forEach((j, i) => { out.played[j] += r.played[i]; out.pos[i][j]++; out.posW[i][j] += r.played[i]; out.posPl[i] += r.played[i]; out.posWin[i] += r.played[i] * P[j]; });
     for (const s in r.score) out.score[s] = (out.score[s] || 0) + r.score[s];
+    for (const s in r.paths) out.paths[s] = (out.paths[s] || 0) + r.paths[s];
   }
   for (const key of ['played','pickA','pickB','dec']) out[key] = out[key].map(x => x / N);
   out.pos = out.pos.map(a => a.map(x => x / N)); out.posWin = out.posWin.map((x, i) => out.posPl[i] ? x / out.posPl[i] : 0);
@@ -291,6 +303,8 @@ function simulate(A, B, bo, N = 6000) {
   const raw = out.win / N; out.pA = sig(a_cal * logit(raw));
   const sA = Object.entries(out.score).filter(([s]) => +s.split('-')[0] === need).reduce((x, [, v]) => x + v, 0);
   for (const s in out.score) { const v = out.score[s] / N, aw = +s.split('-')[0] === need; out.score[s] = aw ? v * out.pA / (sA / N) : v * (1 - out.pA) / (1 - sA / N); }
+  const wA = s => [...s].filter(c => c === 'A').length === need;
+  for (const s in out.paths) { const v = out.paths[s] / N; out.paths[s] = wA(s) ? v * out.pA / raw : v * (1 - out.pA) / (1 - raw); }
   out.P = P; out.expMaps = out.played.reduce((x, y) => x + y, 0);
   return out;
 }
@@ -317,7 +331,7 @@ function results(list, me) {
   }).join('') || '<li class="mut">Sin series registradas</li>';
 }
 function render() {
-  if (st.a === st.b) { LAST = null; $('#mkg').innerHTML = ''; $('#mktop').innerHTML = ''; $('#face').innerHTML = '<p class="verdict" style="margin-top:28px">Elige dos equipos distintos.</p>'; $('#ins').innerHTML = ''; return; }
+  if (st.a === st.b) { LAST = null; $('#mkg').innerHTML = ''; $('#mktop').innerHTML = ''; $('#mktiers').innerHTML = ''; $('#mkval').innerHTML = ''; $('#face').innerHTML = '<p class="verdict" style="margin-top:28px">Elige dos equipos distintos.</p>'; $('#ins').innerHTML = ''; return; }
   const A = T[BY[st.a]], B = T[BY[st.b]], bo = st.bo, sim = simulate(A, B, bo), pA = sim.pA, ca = colA(), cb = colB();
   LAST = {A, B, bo, sim};
   try { localStorage.setItem('cs2pred', JSON.stringify(st)); } catch (e) {}
@@ -399,7 +413,7 @@ function render() {
 }
 
 /* ---------- betting markets ---------- */
-let ODDS = {}, LAST = null, SEL = [], CUR = {key: ''};
+let ODDS = {}, LAST = null, SEL = [], CUR = {key: ''}, PROBS = {};
 try { ODDS = JSON.parse(localStorage.getItem('cs2odds') || '{}'); } catch (e) {}
 const saveOdds = () => { try { localStorage.setItem('cs2odds', JSON.stringify(ODDS)); } catch (e) {} };
 const Phi = x => { const t = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
@@ -408,16 +422,16 @@ const num = s => parseFloat(String(s).replace(',', '.'));
 const plain = s => s.replace(/<span class="sn">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');
 function valCell(p, o) { if (!(o > 1)) return '<span class="mut">—</span>'; const ev = p * o - 1; return `<span class="${ev > 0 ? 'pos' : 'neg'}">${ev > 0 ? '+' : ''}${nf(100 * ev, 1)} %</span>`; }
 function row(id, label, p, ctx = '') {
-  SEL.push({label: (ctx ? ctx + ': ' : '') + label, p});
+  SEL.push({label: (ctx ? ctx + ': ' : '') + label, p}); PROBS[id] = {p, label: (ctx ? ctx + ': ' : '') + label};
   const o = ODDS[CUR.key + id];
-  return `<tr><td>${label}</td><td><b>${pc(p)}</b></td><td>${fair(p)}</td><td><input class="odd" inputmode="decimal" autocomplete="off" aria-label="Cuota de tu casa para ${esc(plain((ctx ? ctx + ' ' : '') + label))}" data-id="${id}" data-p="${p}" value="${o ? nf(o, 2) : ''}" placeholder="—"></td><td class="val">${valCell(p, o)}</td></tr>`;
+  return `<tr data-row><td>${label}</td><td><b>${pc(p)}</b></td><td>${fair(p)}</td><td><input class="odd" inputmode="decimal" autocomplete="off" aria-label="Cuota de tu casa para ${esc(plain((ctx ? ctx + ' ' : '') + label))}" data-id="${id}" data-p="${p}" value="${o ? nf(o, 2) : ''}" placeholder="—"></td><td class="val">${valCell(p, o)}</td></tr>`;
 }
 const tbl = r => `<div class="scroll"><table class="mk"><thead><tr><th>Selección</th><th>Prob.</th><th>Cuota justa</th><th>Tu cuota</th><th>Valor</th></tr></thead><tbody>${r}</tbody></table></div>`;
 function kpm(p, P, side) { const g = D.pm.gamma, ra = D.pm.rounds_a, rb = D.pm.rounds_b; return P.map(pm => { const lg = side * logit(pm); return (p.kpr + g.kpr * lg) * (ra + rb * Math.abs(pm - .5)); }); }
 function renderMarkets() {
   if (!LAST) return;
   const {A, B, bo, sim} = LAST, nmz = t => `<span class="ln">${esc(t.name)}</span><span class="sn">${esc(short(t.name))}</span>`, sA = `<span class="ca">${nmz(A)}</span>`, sB = `<span class="cb">${nmz(B)}</span>`, sc = sim.score, need = (bo + 1) / 2;
-  SEL = []; CUR.key = `${A.name}|${B.name}|${bo}|`;
+  SEL = []; PROBS = {}; CUR.key = `${A.name}|${B.name}|${bo}|`;
   const P = (a, b) => sc[a + '-' + b] || 0, panels = [];
   // series winner, handicap, totals, exact score
   let r = row('ml-A', `Gana ${sA}`, sim.pA) + row('ml-B', `Gana ${sB}`, 1 - sim.pA);
@@ -433,7 +447,8 @@ function renderMarkets() {
     panels.push(`<div class="mp"><h3>Total de mapas</h3>${tbl(r)}</div>`);
     r = Object.entries(sc).sort((x, y) => y[1] - x[1]).map(([s, v]) => { const [a, b] = s.split('-').map(Number); return row(`cs-${s}`, a > b ? `${sA} ${a}-${b}` : `${sB} ${b}-${a}`, v); }).join('');
     panels.push(`<div class="mp"><h3>Marcador exacto</h3>${tbl(r)}</div>`);
-    r = sim.posWin.map((w, i) => { const lab = `Mapa ${i + 1}` + (i >= need ? ' (si se juega)' : ''); return row(`mw${i}-A`, `${lab}: gana ${sA}`, w) + row(`mw${i}-B`, `${lab}: gana ${sB}`, 1 - w); }).join('');
+    const PPv = Object.entries(sim.paths), evp = f => PPv.reduce((x, [s, v]) => x + (f(s) ? v : 0), 0);
+    r = sim.posWin.map((_, i) => { const pl = evp(s => s.length > i), w = pl ? evp(s => s.length > i && s[i] === 'A') / pl : 0; const lab = `Mapa ${i + 1}` + (i >= need ? ' (si se juega)' : ''); return row(`mw${i}-A`, `${lab}: gana ${sA}`, w) + row(`mw${i}-B`, `${lab}: gana ${sB}`, 1 - w); }).join('');
     panels.push(`<div class="mp"><h3>Ganador de cada mapa</h3><p class="note">Antes del veto, mezclando los mapas que pueden salir en cada posición.</p>${tbl(r)}</div>`);
   }
   // rounds on a map
@@ -473,7 +488,55 @@ function renderMarkets() {
   kcalc(true);
   // most likely outcomes
   const top = SEL.filter(s => s.p > .5 && s.p < .97).sort((x, y) => y.p - x.p).slice(0, 6);
+  renderTiers(sim, bo, sA, sB, sc); valueBox();
   $('#mktop').innerHTML = top.map(s => `<div class="mc2"><b>${pc(s.p)}</b><span class="t">${s.label}</span><span class="q">Cuota justa ${fair(s.p)}</span></div>`).join('');
+}
+
+function legDefs(bo, sA, sB) {
+  const need = (bo + 1) / 2, cA = s => [...s].filter(c => c === 'A').length, cB = s => s.length - cA(s), wA = s => cA(s) === need;
+  const L = [['ml-A', `Gana ${sA}`, wA], ['ml-B', `Gana ${sB}`, s => !wA(s)]];
+  if (bo === 3) L.push(['hm-A-m1.5', `${sA} −1,5 mapas`, s => s === 'AA'], ['hm-B-p1.5', `${sB} +1,5 mapas`, s => s !== 'AA'], ['hm-B-m1.5', `${sB} −1,5 mapas`, s => s === 'BB'], ['hm-A-p1.5', `${sA} +1,5 mapas`, s => s !== 'BB'], ['tm-o2.5', 'Más de 2,5 mapas', s => s.length === 3], ['tm-u2.5', 'Menos de 2,5 mapas', s => s.length === 2]);
+  if (bo === 5) L.push(['hm-A-m1.5', `${sA} −1,5 mapas`, s => wA(s) && cB(s) <= 1], ['hm-B-p1.5', `${sB} +1,5 mapas`, s => !(wA(s) && cB(s) <= 1)], ['hm-B-m1.5', `${sB} −1,5 mapas`, s => !wA(s) && cA(s) <= 1], ['hm-A-p1.5', `${sA} +1,5 mapas`, s => wA(s) || cA(s) >= 2], ['hm-A-m2.5', `${sA} −2,5 mapas`, s => s === 'AAA'], ['hm-B-m2.5', `${sB} −2,5 mapas`, s => s === 'BBB'], ['tm-o3.5', 'Más de 3,5 mapas', s => s.length >= 4], ['tm-u3.5', 'Menos de 3,5 mapas', s => s.length === 3], ['tm-o4.5', 'Más de 4,5 mapas', s => s.length === 5], ['tm-u4.5', 'Menos de 4,5 mapas', s => s.length <= 4]);
+  if (bo > 1) for (const i of [0, 1]) L.push([`mw${i}-A`, `Mapa ${i + 1}: gana ${sA}`, s => s[i] === 'A'], [`mw${i}-B`, `Mapa ${i + 1}: gana ${sB}`, s => s[i] === 'B']);
+  return {legs: L.map(([id, label, f]) => ({id, label, f})), cA, cB};
+}
+const TIER = [[1.5, 'Riesgo bajo'], [2, 'Riesgo medio'], [3, 'Riesgo alto'], [5, 'Muy arriesgada']];
+function pickHtml(kind, label, p, id) {
+  const o = ODDS[CUR.key + id]; PROBS[id] = PROBS[id] || {p, label};
+  return `<div class="pick" data-row><div class="kd">${kind}</div><div class="lb">${label}</div><div class="nums"><b>${pc(p)}</b> · cuota justa ${fair(p)}</div>
+    <div class="in">Tu cuota <input class="odd" inputmode="decimal" autocomplete="off" data-id="${id}" data-p="${p}" value="${o ? nf(o, 2) : ''}" placeholder="—" aria-label="Cuota de tu casa para ${esc(plain(label))}"> valor <span class="val">${valCell(p, o)}</span></div></div>`;
+}
+function renderTiers(sim, bo, sA, sB, sc) {
+  const PS = Object.keys(sim.paths), pv = PS.map(s => sim.paths[s]);
+  const mask = f => PS.reduce((m, s, i) => m | (f(s) ? 1 << i : 0), 0), pm = m => PS.reduce((x, s, i) => x + (m & (1 << i) ? pv[i] : 0), 0);
+  const {legs, cA, cB} = legDefs(bo, sA, sB);
+  legs.forEach(l => { l.m = mask(l.f); l.p = pm(l.m); });
+  const singles = legs.map(l => ({ids: [l.id], label: l.label, m: l.m, p: l.p}));
+  if (bo > 1) for (const k in sc) { const [a, b] = k.split('-').map(Number), m = mask(s => cA(s) === a && cB(s) === b); singles.push({ids: [`cs-${k}`], label: a > b ? `${sA} gana ${a}-${b}` : `${sB} gana ${b}-${a}`, m, p: pm(m)}); }
+  const smask = new Set(singles.map(s => s.m)), seen = new Map();
+  const add = (ls, m) => { if (smask.has(m)) return; const p = pm(m); if (p < .02) return; const c = seen.get(m); if (!c || c.ids.length > ls.length) seen.set(m, {ids: ls.map(l => l.id), label: ls.map(l => l.label).join(' + '), m, p}); };
+  for (let i = 0; i < legs.length; i++) for (let j = i + 1; j < legs.length; j++) {
+    const a = legs[i], b = legs[j], m2 = a.m & b.m;
+    if (m2 !== a.m && m2 !== b.m) add([a, b], m2);
+    for (let k = j + 1; k < legs.length; k++) { const c = legs[k], m3 = m2 & c.m; if (m3 !== m2 && m3 !== (a.m & c.m) && m3 !== (b.m & c.m)) add([a, b, c], m3); }
+  }
+  const combos = [...seen.values()];
+  const used = new Set(), sco = (x, t) => Math.abs(Math.log(1 / x.p / t)) + .08 * Math.max(0, x.ids.length - 2);
+  const best = (list, t) => { const x = list.filter(x => !used.has(x.m) && 1 / x.p >= t / 1.25 && 1 / x.p <= t * 1.25).sort((x, y) => sco(x, t) - sco(y, t))[0]; if (x) used.add(x.m); return x; };
+  const cards = TIER.map(([t, rk]) => {
+    const s = best(singles, t), c = best(combos, t);
+    return `<div class="tier"><h3>Cuota ≈ ${nf(t, t % 1 ? 1 : 0)}</h3><div class="rk">${rk}</div>
+      ${s ? pickHtml('Simple', s.label, s.p, s.ids[0]) : '<div class="pick mut">No hay ninguna apuesta simple cerca de esta cuota.</div>'}
+      ${c ? pickHtml(`Combinada de ${c.ids.length} del mismo partido`, c.label, c.p, 'cb:' + c.ids.join('+')) : (bo > 1 ? '<div class="pick mut">No hay ninguna combinada cerca de esta cuota.</div>' : '')}</div>`;
+  }).join('');
+  $('#mktiers').innerHTML = `<h3 class="thd">Picks por nivel de cuota</h3><p class="note" style="margin:0 0 6px;font-size:14px;color:var(--mut);max-width:95ch">Para cada cuota, la apuesta con más probabilidad de acertar según el modelo. Solo compensa si tu casa paga más que la cuota justa: escríbela y lo verás. En las combinadas, la probabilidad ya tiene en cuenta que las patas del mismo partido están relacionadas; muchas casas no dejan combinarlas o les ponen su propia cuota en «crea tu apuesta».</p><div class="tiers">${cards}</div>`;
+}
+function valueBox() {
+  const all = Object.entries(PROBS).map(([id, v]) => ({id, ...v, o: ODDS[CUR.key + id]})).filter(e => e.o > 1);
+  const good = all.map(e => ({...e, ev: e.p * e.o - 1})).filter(e => e.ev > 0).sort((x, y) => y.ev - x.ev).slice(0, 3);
+  $('#mkval').innerHTML = !all.length ? '<b>Mejor valor:</b> escribe cuotas de tu casa en cualquier selección y aquí aparecerán las que más compensan según el modelo.'
+    : !good.length ? `<b>Mejor valor:</b> con las ${all.length} cuotas que has puesto, el modelo no ve valor en ninguna.`
+    : `<b>Mejor valor según el modelo</b> (de las ${all.length} cuotas que has puesto)<ol>${good.map(e => `<li>${e.label}: cuota ${nf(e.o, 2)}, modelo ${pc(e.p)} → <span class="pos">+${nf(100 * e.ev, 1)} %</span></li>`).join('')}</ol>`;
 }
 function kcalc(reset) {
   if (!LAST || !$('#kp')) return;
@@ -492,7 +555,8 @@ function kcalc(reset) {
 }
 $('#mercados').addEventListener('input', e => {
   const t = e.target;
-  if (t.classList.contains('odd')) { const o = num(t.value), key = CUR.key + t.dataset.id; if (o > 1) ODDS[key] = o; else delete ODDS[key]; saveOdds(); t.closest('tr').querySelector('.val').innerHTML = valCell(+t.dataset.p, o); }
+  if (t.classList.contains('odd')) { const o = num(t.value), key = CUR.key + t.dataset.id; if (o > 1) ODDS[key] = o; else delete ODDS[key]; saveOdds();
+    document.querySelectorAll('#mercados input.odd').forEach(x => { if (x.dataset.id !== t.dataset.id) return; if (x !== t) x.value = t.value; x.closest('[data-row]').querySelector('.val').innerHTML = valCell(+x.dataset.p, o); }); valueBox(); }
   else if (t.closest('#kcalc')) kcalc(false);
 });
 $('#mercados').addEventListener('change', e => {

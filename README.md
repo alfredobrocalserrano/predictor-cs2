@@ -8,6 +8,7 @@ Web que predice partidos profesionales de **Counter-Strike 2**. Eliges dos equip
 - Kills, ADR, KAST y K/D esperados de cada jugador, con su rango habitual.
 - Forma reciente de cada equipo y sus enfrentamientos de los últimos 24 meses.
 - **Mercados de apuestas**: ganador, hándicap y total de mapas, marcador exacto, ganador de cada mapa, hándicap y total de rondas, prórroga, kills de un jugador y quién hará más kills. Cada selección muestra su probabilidad y su cuota justa; si escribes la cuota de tu casa, calcula el valor esperado según el modelo.
+- **Picks por nivel de cuota** (≈1,5, 2, 3 y 5): para cada nivel, la apuesta simple y la combinada del mismo partido con más probabilidad de acertar. La probabilidad de la combinada sale de la misma simulación del partido, así que tiene en cuenta que las patas están relacionadas. Un recuadro resume, de las cuotas que hayas escrito, las de más valor según el modelo.
 
 **Web:** https://alfredobrocalserrano.github.io/predictor-cs2/
 
