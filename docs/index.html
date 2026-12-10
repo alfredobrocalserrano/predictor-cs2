@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predictor CS2</title>
+<meta name="claude:search" content="Predictor personal de partidos profesionales de Counter-Strike 2 con aspecto de web de esports. Eliges dos equipos y el formato Bo1, Bo3 o Bo5 y muestra la probabilidad de ganar la serie, cuántos mapas se jugarán, el marcador más probable, quién gana cada mapa con ilustraciones propias de cada mapa, estadísticas esperadas de cada jugador y el historial. Cabecera oscura tipo retransmisión con azul CT y naranja T.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a polished esports pre-match centre, built by a studio: confident, exact, calm
+   IDEA the broadcast match card: two crests facing off, then the veto board of illustrated map cards
+   PICTURE the face-off hero: crests, huge win percentages, the CT-blue/T-orange tug bar, and the maps-to-be-played bars
+   COLOUR deep broadcast slate hero, white body, CT blue team A, T orange team B; night keeps the slate and darkens the body
+   TYPE Barlow Condensed 700 for names and figures + Barlow for text
+   LAYOUT nav + face-off in the slate band, insight cards under it; comparison, maps, players, history as full-width bands; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1014);--ink:light-dark(#12151b,#eceef3);--mut:light-dark(#5b6271,#98a0ae);--line:light-dark(#e3e6eb,#252a33);--pan:light-dark(#f3f5f8,#151820);--card:light-dark(#ffffff,#181c24);--hero:#121620;--hero2:#1b2130;--hl:#e9edf5;--hm:#9aa3b5;--a:light-dark(#2563eb,#5b8dff);--b:light-dark(#d96a00,#ff9a36);--ah:#5b8dff;--bh:#ff9a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.wrap{max-width:1200px;margin:0 auto}
+.cond,h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,38px);margin:0}h3{font-size:22px;margin:0}
+.sub{color:var(--mut);margin:6px 0 22px;max-width:70ch}
+.ca{color:var(--a)}.cb{color:var(--b)}.mut{color:var(--mut)}.nw{white-space:nowrap}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:radial-gradient(120% 90% at 50% 0%,var(--hero2),var(--hero));color:var(--hl);padding:0 max(4vw,16px) clamp(28px,4vw,48px)}
+.hero .ca{color:var(--ah)}.hero .cb{color:var(--bh)}.hero .mut{color:var(--hm)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:16px 0;border-bottom:1px solid #2a3142;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;font:700 24px "Barlow Condensed",sans-serif;color:var(--hl);text-decoration:none;margin-right:auto}
+nav .lk{display:flex;flex-wrap:wrap;gap:4px 18px}nav .lk a{color:var(--hm);text-decoration:none;font-weight:600;font-size:15px;padding:10px 0}nav .lk a:hover{color:var(--hl)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) auto;gap:10px;align-items:end}
+.ctl label{display:block;font-size:13px;color:var(--hm);margin-bottom:5px}
+select,button{font:inherit;font-size:16px}
+.hero select{width:100%;height:48px;padding:0 12px;border-radius:8px;border:2px solid #333b4d;background:#1a2030;color:var(--hl)}
+.hero select option{color:#12151b;background:#fff}
+#ta{border-color:var(--ah)}#tb{border-color:var(--bh)}
+select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+.sw{height:48px;border-radius:8px;border:2px solid #333b4d;background:#1a2030;color:var(--hl);cursor:pointer;font-size:20px}
+.seg{display:flex;height:48px;border:2px solid #333b4d;border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:#1a2030;color:var(--hm);padding:0 16px;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--hl);color:var(--hero)}
+@media(max-width:640px){.ctl{grid-template-columns:minmax(0,1fr) 48px}.ctl>div:nth-child(1){grid-column:1;grid-row:1}.sw{grid-column:2;grid-row:1/3;align-self:center}.ctl>div:nth-child(3){grid-column:1;grid-row:2}.ctl .fb{grid-column:1/-1;grid-row:3}nav .lk{display:none}}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;margin-top:30px}
+.side{display:flex;align-items:center;gap:16px}.side.r{flex-direction:row-reverse;text-align:right}
+.crest{flex:none;width:clamp(56px,8vw,92px);height:auto}
+.tn{font:700 clamp(22px,3vw,34px)/1.05 "Barlow Condensed",sans-serif}
+.pct{font:700 clamp(56px,9vw,112px)/.9 "Barlow Condensed",sans-serif}.pct small{font-size:.42em}
+.mid{text-align:center;color:var(--hm);font-size:15px}.mid b{display:block;font:700 30px "Barlow Condensed",sans-serif;color:var(--hl)}
+.tug{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bh);margin:18px 0 10px}.tug i{background:var(--ah);transition:width .6s ease}
+.verdict{font-size:18px;text-align:center;margin:0}
+@media(max-width:640px){.side{flex-direction:column;align-items:flex-start;gap:8px}.side.r{flex-direction:column;align-items:flex-end}.mid b{font-size:22px}}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+@media(max-width:860px){.ins{grid-template-columns:minmax(0,1fr)}}
+.ic{background:#1a2030;border:1px solid #2a3142;border-radius:12px;padding:16px 18px}
+.ic h3{font-size:20px;margin-bottom:10px}
+.hb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:15px}
+.hb span:first-child{white-space:nowrap}.hb .bar{height:10px;border-radius:5px;background:#2a3142;overflow:hidden}.hb .bar i{display:block;height:100%;border-radius:5px}
+.hb b{font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<header class="hero" id="resumen"><div class="wrap">
+  <nav><a class="brand" href="#resumen"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#5b8dff" stroke-width="2.5"/><path d="M13 1v7M13 18v7M1 13h7M18 13h7" stroke="#ff9a36" stroke-width="2.5" stroke-linecap="round"/></svg>Predictor CS2</a>
+    <div class="lk"><a href="#comparativa">Comparativa</a><a href="#mapas">Mapas</a><a href="#jugadores">Jugadores</a><a href="#historial">Historial</a><a href="#metodo">Método</a></div>
+    <span class="mut" id="note" style="font-size:14px">Cargando datos…</span></nav>
+  <div class="ctl">
+    <div><label for="ta">Equipo A</label><select id="ta"></select></div>
+    <button class="sw" id="swap" title="Intercambiar equipos" aria-label="Intercambiar equipos">⇄</button>
+    <div><label for="tb">Equipo B</label><select id="tb"></select></div>
+    <div class="fb"><label>Formato</label><div class="seg" id="bo"><button data-bo="1">Bo1</button><button data-bo="3" aria-pressed="true">Bo3</button><button data-bo="5">Bo5</button></div></div>
+  </div>
+  <div id="face" aria-live="polite"></div>
+  <div class="ins" id="ins"></div>
+</div></header>
+
+<style>
+.cmp{display:grid;gap:4px;max-width:880px;margin:0 auto}
+.cr{display:grid;grid-template-columns:4.5em minmax(0,1fr) 11em minmax(0,1fr) 4.5em;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cr .l{text-align:center;color:var(--mut);font-size:14px}.cr .v{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}.cr .v.ra{text-align:right}
+.cr .t{height:10px;background:var(--pan);border-radius:5px;overflow:hidden;display:flex}.cr .t.lft{justify-content:flex-end}.cr .t i{display:block;height:100%;border-radius:5px}
+.cr .dim{opacity:.45}.cr .sp{display:none}
+@media(max-width:600px){.cr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"l l l" "va bars vb"}.cr .l{grid-area:l}.cr .v:first-child{grid-area:va}.cr .v.ra{grid-area:vb}.cr .v{font-size:20px}.cr .t.lft,.cr .t.rgt{display:none}.cr .sp{display:flex;grid-area:bars}.cr .sp i+i{background:var(--b)}}
+</style>
+<section class="band" id="comparativa"><div class="wrap">
+  <h2>Cara a cara en números</h2><p class="sub">Los datos que más pesan en la predicción. En negrita, quién tiene ventaja en cada uno.</p>
+  <div class="cmp" id="cmp"></div>
+</div></section>
+
+<style>
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.art{position:relative;aspect-ratio:16/7;background:var(--pan)}.art svg{position:absolute;inset:0;width:100%;height:100%}
+.chip{position:absolute;right:10px;top:10px;background:rgba(14,17,24,.82);color:#fff;border-radius:999px;padding:4px 11px;font-size:14px;font-weight:600}
+.chip b{font:700 18px "Barlow Condensed",sans-serif}
+.mb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.mb h3{font-size:26px}
+.wp .lr{display:flex;justify-content:space-between;font:700 20px "Barlow Condensed",sans-serif}
+.wp .br{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--b)}.wp .br i{background:var(--a)}
+.pk{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+.kv span:nth-child(3n+2),.kv span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv .hd{color:var(--mut)}
+.lg{background:transparent;border-style:dashed}.lg p{margin:0;font-size:14px}.lgk{display:inline-block;background:#0e1118;color:#fff;border-radius:999px;padding:0 8px;font:700 15px "Barlow Condensed",sans-serif;margin-right:4px}
+.lgb{display:inline-flex;width:44px;height:9px;border-radius:5px;overflow:hidden;background:var(--b);vertical-align:middle;margin-right:4px}.lgb i{width:45%;background:var(--a)}
+.lgb.thin{height:5px;background:var(--line)}.lgb.thin i{width:30%}.lgb.thin i+i{background:var(--b)}.lgb.thin i+i+i{background:var(--mut)}
+</style>
+<section class="band" id="mapas" style="background:var(--pan)"><div class="wrap">
+  <h2>Mapas</h2><p class="sub" id="mapsub"></p>
+  <div class="maps" id="maps"></div>
+</div></section>
+
+<style>
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.pl{grid-template-columns:minmax(0,1fr)}}
+.th{display:flex;align-items:center;gap:12px;margin-bottom:12px}.th svg{width:40px;height:auto}
+.pc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 18px "Barlow Condensed",sans-serif;color:#fff}
+.pn{font-weight:700;font-size:17px}.cc{font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px}
+.ks{text-align:right}.ks b{font:700 28px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.ks div{font-size:12px;color:var(--mut)}
+.ps{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}.ps b{color:var(--ink);font-weight:600}
+</style>
+<section class="band" id="jugadores"><div class="wrap">
+  <h2>Jugadores</h2><p class="sub">Kills esperadas por mapa (el número grande) y su rango habitual: la mitad de los mapas cae dentro de ese rango. Las demás cifras son la media esperada del partido, ponderada por la probabilidad de cada mapa.</p>
+  <div class="pl" id="players"></div>
+</div></section>
+
+<style>
+.hx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:900px){.hx{grid-template-columns:minmax(0,1fr)}}
+.ls{list-style:none;margin:0;padding:0;font-size:14px}
+.ls li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.ls .w{font-weight:700;overflow-wrap:anywhere}.ls .ev{grid-column:2/-1;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.tag{font:700 16px "Barlow Condensed",sans-serif;padding:2px 8px;border-radius:5px;white-space:nowrap;text-align:center;min-width:3.2em}
+.W{background:light-dark(#dcf3e4,#153523);color:light-dark(#0f6630,#7ee0a0)}.L{background:light-dark(#fbe2e2,#3d1919);color:light-dark(#a11d1d,#ff9a9a)}
+</style>
+<section class="band" id="historial" style="background:var(--pan)"><div class="wrap">
+  <h2>Historial</h2><p class="sub">Últimas series de cada equipo y todos sus enfrentamientos de los últimos 24 meses.</p>
+  <div class="hx" id="hist"></div>
+</div></section>
+
+<style>
+.rel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}
+@media(max-width:760px){.rel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rel div{border-top:3px solid var(--ink);padding-top:8px}.rel b{display:block;font:700 34px "Barlow Condensed",sans-serif}.rel span{font-size:14px;color:var(--mut)}
+details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center}
+.how{columns:2 340px;column-gap:36px;font-size:15px}.how p{margin:0 0 12px;break-inside:avoid}
+</style>
+<section class="band" id="metodo"><div class="wrap">
+  <h2>¿Cuánto acierta?</h2><p class="sub">Medido con partidos de mayo a diciembre de 2026 que el modelo no había visto al entrenar.</p>
+  <div class="rel" id="rel"></div>
+  <details><summary>Cómo funciona, de dónde salen los datos y qué no sabe</summary><div class="how" id="how"></div></details>
+</div></section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc = (x, d = 0) => (100 * x).toFixed(d) + ' %';
+const nf = (x, d = 1) => x.toFixed(d).replace('.', ',');
+const sig = x => 1 / (1 + Math.exp(-x)), logit = p => Math.log(p / (1 - p));
+const MON = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fd = s => { const [y, m, d] = s.split('-').map(Number); return d + ' ' + MON[m - 1] + ' ' + String(y).slice(2); };
+let D, T, POOL, BY = {}, st = {a: 'Team Spirit', b: 'FURIA Esports', bo: 3};
+try { Object.assign(st, JSON.parse(localStorage.getItem('cs2pred') || '{}')); } catch (e) {}
+
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return (s + .5) / 4294967296; }; }
+function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+/* ---------- original artwork ---------- */
+function short(n) {
+  const w = n.replace(/\b(Team|Esports|eSports|Gaming|Club)\b/gi, '').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return n.slice(0, 3).toUpperCase();
+  if (w.length > 1) return w.map(x => x[0]).join('').slice(0, 3).toUpperCase();
+  return w[0].length <= 4 ? w[0].toUpperCase() : w[0].slice(0, 3).toUpperCase();
+}
+function crest(name, col, cls = 'crest') {
+  const id = 'g' + hash(name + col), t = esc(short(name)), fs = t.length > 3 ? 22 : 28;
+  return `<svg class="${cls}" viewBox="0 0 80 92" role="img" aria-label="Escudo de ${esc(name)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".62"/></linearGradient></defs>
+    <path d="M40 2 76 14v30c0 24-16 38-36 46C20 82 4 68 4 44V14Z" fill="url(#${id})"/><path d="M40 2 76 14v30c0 24-16 38-36 46" fill="#000" opacity=".16"/>
+    <path d="M40 9 69 19v25c0 19-12 31-29 38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+    <text x="40" y="${fs > 24 ? 56 : 54}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${fs}" fill="#fff">${t}</text></svg>`;
+}
+const THEMES = {
+  Mirage: {sky: ['#f6c98b', '#e9965a'], g: '#c98e4f', f: '#e8b97c', n: '#b3743d', kind: 'domes'},
+  Dust2: {sky: ['#f3d9a4', '#dcae6c'], g: '#b9894c', f: '#d8b47c', n: '#9c6f3a', kind: 'boxes'},
+  Inferno: {sky: ['#fbd7b4', '#e98d5e'], g: '#8a5a3a', f: '#d79a73', n: '#a9512f', kind: 'roofs'},
+  Nuke: {sky: ['#c9d6e4', '#8ea4bd'], g: '#55606e', f: '#a3b0bf', n: '#6c7a8b', kind: 'plant'},
+  Ancient: {sky: ['#cfe6c2', '#8fb98a'], g: '#365c35', f: '#7fa877', n: '#4e7a49', kind: 'temple'},
+  Anubis: {sky: ['#fde4ae', '#e7b768'], g: '#2f8a92', f: '#d9b06b', n: '#b4843d', kind: 'obelisk'},
+  Cache: {sky: ['#d9dcc7', '#a7ac8d'], g: '#5c6150', f: '#b2b69c', n: '#777c64', kind: 'yard'},
+};
+function mapArt(m) {
+  const th = THEMES[m] || {sky: ['#d5dbe6', '#9aa6ba'], g: '#5a6272', f: '#aab3c3', n: '#717b8d', kind: 'city'};
+  const id = 'sk' + hash(m), R = rng(hash(m)); let far = '', near = '';
+  for (let i = 0; i < 9; i++) { const x = i * 40 - 10 + R() * 14, h = 18 + R() * 26; far += `<rect x="${x.toFixed(0)}" y="${(84 - h).toFixed(0)}" width="${(30 + R() * 14).toFixed(0)}" height="${(h + 20).toFixed(0)}" fill="${th.f}"/>`; }
+  const k = th.kind, n = th.n;
+  if (k === 'domes') near = `<rect x="40" y="66" width="80" height="40" fill="${n}"/><circle cx="80" cy="66" r="22" fill="${n}"/><rect x="58" y="80" width="14" height="26" rx="7" fill="#7a4a22"/><rect x="88" y="80" width="14" height="26" rx="7" fill="#7a4a22"/><rect x="190" y="58" width="70" height="50" fill="${n}"/><rect x="214" y="72" width="22" height="34" rx="11" fill="#7a4a22"/><rect x="262" y="40" width="10" height="70" fill="${n}"/><circle cx="267" cy="40" r="6" fill="${n}"/>`;
+  if (k === 'boxes') near = `<rect x="20" y="58" width="110" height="50" fill="${n}"/><rect x="58" y="72" width="30" height="36" rx="15" fill="#6d4a22"/><rect x="170" y="78" width="26" height="26" fill="#8a6a3a"/><rect x="196" y="78" width="26" height="26" fill="#7b5c30"/><rect x="183" y="52" width="26" height="26" fill="#8a6a3a"/><path d="M174 82h18M200 82h18M187 56h18" stroke="#5e4523" stroke-width="2"/><rect x="250" y="62" width="60" height="46" fill="${n}"/>`;
+  if (k === 'roofs') near = `<rect x="30" y="66" width="60" height="42" fill="#e2b48c"/><path d="M24 68 60 46l36 22Z" fill="${n}"/><rect x="120" y="30" width="22" height="78" fill="#d9a77d"/><path d="M116 32l15-20 15 20Z" fill="${n}"/><rect x="126" y="44" width="10" height="12" fill="#7d4b2c"/><rect x="180" y="70" width="70" height="38" fill="#e2b48c"/><path d="M174 72l41-22 41 22Z" fill="${n}"/><ellipse cx="282" cy="72" rx="9" ry="28" fill="#4f5a31"/><ellipse cx="300" cy="78" rx="7" ry="22" fill="#5d6a3a"/>`;
+  if (k === 'plant') near = `<path d="M40 108c6-26 6-46 0-66h52c-6 20-6 40 0 66Z" fill="${n}"/><path d="M40 42h52" stroke="#4d5866" stroke-width="3"/><rect x="140" y="64" width="120" height="44" fill="${n}"/><rect x="230" y="30" width="10" height="36" fill="${n}"/><path d="M140 64h120" stroke="#4d5866" stroke-width="3"/><path d="M270 104v-22M282 104v-22M294 104v-22M306 104v-22M266 86h44" stroke="#4d5866" stroke-width="2"/>`;
+  if (k === 'temple') near = `<rect x="70" y="88" width="120" height="20" fill="${n}"/><rect x="86" y="72" width="88" height="18" fill="${n}"/><rect x="102" y="56" width="56" height="18" fill="${n}"/><rect x="116" y="42" width="28" height="16" fill="${n}"/><rect x="124" y="46" width="12" height="12" fill="#2d4a2c"/><circle cx="30" cy="70" r="20" fill="#3f6a3c"/><circle cx="48" cy="80" r="16" fill="#355c33"/><circle cx="240" cy="74" r="22" fill="#3f6a3c"/><circle cx="268" cy="64" r="18" fill="#2f532e"/><circle cx="290" cy="80" r="16" fill="#3f6a3c"/>`;
+  if (k === 'obelisk') near = `<path d="M60 26l8-8 8 8v70H60Z" fill="${n}"/><path d="M200 96 240 50l40 46Z" fill="${n}"/><path d="M240 50l40 46h-40Z" fill="#000" opacity=".12"/><rect x="100" y="74" width="70" height="22" fill="#c99d55"/><rect x="0" y="96" width="320" height="12" fill="#3aa5ad"/><path d="M0 100h320" stroke="#bfe9ec" stroke-width="1.5" stroke-dasharray="10 8"/>`;
+  if (k === 'yard') near = `<circle cx="250" cy="52" r="28" fill="none" stroke="${n}" stroke-width="4"/>${[0,1,2,3,4,5].map(i => `<path d="M250 52l${(28 * Math.cos(i * Math.PI / 3)).toFixed(1)} ${(28 * Math.sin(i * Math.PI / 3)).toFixed(1)}" stroke="${n}" stroke-width="2"/>`).join('')}<path d="M238 108l12-56 12 56" fill="none" stroke="${n}" stroke-width="4"/><rect x="20" y="64" width="130" height="44" fill="${n}"/><path d="M20 64l65-14 65 14" fill="#636852"/><rect x="40" y="80" width="30" height="28" fill="#4a4e3e"/><rect x="170" y="86" width="40" height="22" fill="#6e5f3c"/>`;
+  if (k === 'city') near = `<rect x="30" y="50" width="40" height="58" fill="${n}"/><rect x="80" y="64" width="50" height="44" fill="${n}"/><rect x="200" y="40" width="34" height="68" fill="${n}"/><rect x="240" y="60" width="50" height="48" fill="${n}"/>`;
+  return `<svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th.sky[0]}"/><stop offset="1" stop-color="${th.sky[1]}"/></linearGradient></defs>
+    <rect width="320" height="140" fill="url(#${id})"/><circle cx="${60 + R() * 200}" cy="30" r="16" fill="#fff" opacity=".55"/><g opacity=".7">${far}</g><g>${near}</g><rect y="106" width="320" height="34" fill="${th.g}"/><rect y="106" width="320" height="3" fill="#000" opacity=".12"/></svg>`;
+}
+function avatar(p, col) {
+  const s = p.nick.replace(/[^A-Za-z0-9]/g, '') || p.nick;
+  return `<div class="av" style="background:linear-gradient(140deg,${col},color-mix(in srgb,${col} 60%,#000))" aria-hidden="true">${esc((s[0] || '?').toUpperCase() + (s[1] || '').toLowerCase())}</div>`;
+}
+
+/* ---------- model (checked against the Python implementation) ---------- */
+function mapProbs(A, B) {
+  const w = D.model.w;
+  return POOL.map(m => sig(w[0] * (A.elo - B.elo) + w[1] * (A.lineup - B.lineup) + w[2] * (A.off[m] - B.off[m]) + w[3] * (A.form - B.form) + w[4] * (Math.log1p(A.exp[m]) - Math.log1p(B.exp[m]))));
+}
+const SEQ = {1: [[0,'b'],[1,'b'],[0,'b'],[1,'b'],[0,'b'],[1,'b']], 3: [[0,'b'],[1,'b'],[0,'p'],[1,'p'],[0,'b'],[1,'b']], 5: [[0,'b'],[1,'b'],[0,'p'],[1,'p'],[0,'p'],[1,'p']]};
+function play(pl, need) {
+  const r = {win: 0, score: {}, played: pl.map(() => 0)};
+  (function rec(i, a, b, pr) {
+    if (a === need || b === need) { const k = a + '-' + b; r.score[k] = (r.score[k] || 0) + pr; if (a === need) r.win += pr; return; }
+    r.played[i] += pr; rec(i + 1, a + 1, b, pr * pl[i]); rec(i + 1, a, b + 1, pr * (1 - pl[i]));
+  })(0, 0, 0, 1);
+  return r;
+}
+function simulate(A, B, bo, N = 6000) {
+  const P = mapProbs(A, B), k = P.length, {b1, b2, a_cal} = D.model;
+  const sh = t => { const c = POOL.map(m => t.exp[m]), s = c.reduce((x, y) => x + y, 0); return c.map(x => (x + 1) / (s + k)); };
+  const sa = sh(A), sb = sh(B);
+  const UA = P.map((p, j) => b1 * logit(p) + b2 * Math.log(sa[j])), UB = P.map((p, j) => -b1 * logit(p) + b2 * Math.log(sb[j]));
+  const R = rng(hash(A.name + '|' + B.name + '|' + bo)), g = () => -Math.log(-Math.log(R()));
+  const out = {win: 0, score: {}, played: new Array(k).fill(0), pickA: new Array(k).fill(0), pickB: new Array(k).fill(0), dec: new Array(k).fill(0)};
+  const need = (bo + 1) / 2;
+  for (let n = 0; n < N; n++) {
+    const av = new Array(k).fill(true), aFirst = R() < .5, order = [];
+    for (const [actor, act] of SEQ[bo]) {
+      const isA = (actor === 0) === aFirst, U = isA ? UA : UB;
+      let best = -Infinity, bj = -1;
+      for (let j = 0; j < k; j++) if (av[j]) { const s = (act === 'p' ? U[j] : -U[j]) + g(); if (s > best) { best = s; bj = j; } }
+      av[bj] = false;
+      if (act === 'p') { order.push(bj); (isA ? out.pickA : out.pickB)[bj]++; }
+    }
+    const d = av.indexOf(true); out.dec[d]++;
+    const ord = bo === 1 ? [d] : order.concat(d);
+    const r = play(ord.map(j => P[j]), need);
+    out.win += r.win; ord.forEach((j, i) => out.played[j] += r.played[i]);
+    for (const s in r.score) out.score[s] = (out.score[s] || 0) + r.score[s];
+  }
+  for (const key of ['played','pickA','pickB','dec']) out[key] = out[key].map(x => x / N);
+  const raw = out.win / N; out.pA = sig(a_cal * logit(raw));
+  const sA = Object.entries(out.score).filter(([s]) => +s.split('-')[0] === need).reduce((x, [, v]) => x + v, 0);
+  for (const s in out.score) { const v = out.score[s] / N, aw = +s.split('-')[0] === need; out.score[s] = aw ? v * out.pA / (sA / N) : v * (1 - out.pA) / (1 - sA / N); }
+  out.P = P; out.expMaps = out.played.reduce((x, y) => x + y, 0);
+  return out;
+}
+function proj(p, sim, side) {
+  const g = D.pm.gamma, ra = D.pm.rounds_a, rb = D.pm.rounds_b;
+  let K = 0, De = 0, adr = 0, kast = 0;
+  sim.P.forEach((pm, j) => {
+    const w = sim.played[j]; if (!w) return;
+    const lg = side * logit(pm), rounds = ra + rb * Math.abs(pm - .5);
+    K += w * (p.kpr + g.kpr * lg) * rounds; De += w * (p.dpr + g.dpr * lg) * rounds;
+    adr += w * (p.adr + g.adr * lg); kast += w * (p.kast + g.kast * lg);
+  });
+  return {km: K / sim.expMaps, K, adr: adr / sim.expMaps, kast: kast / sim.expMaps, kd: K / De};
+}
+
+/* ---------- rendering ---------- */
+const colA = () => getComputedStyle(document.documentElement).getPropertyValue('--ah').trim() || '#5b8dff';
+const colB = () => getComputedStyle(document.documentElement).getPropertyValue('--bh').trim() || '#ff9a36';
+function hbar(label, v, col, max = 1) { return `<span>${label}</span><span class="bar"><i style="width:${Math.min(100, 100 * v / max)}%;background:${col}"></i></span><b>${pc(v)}</b>`; }
+function results(list, me) {
+  return list.map(s => {
+    const [d, t1, t2, s1, s2, ev, bo] = s, home = t1 === me, op = home ? t2 : t1, a = home ? s1 : s2, b = home ? s2 : s1;
+    return `<li><span class="tag ${a > b ? 'W' : 'L'}">${a}-${b}</span><span class="w">vs ${esc(op)}</span><span class="mut nw">${fd(d)}</span><span class="ev">${esc(D.events[ev])} · Bo${bo}</span></li>`;
+  }).join('') || '<li class="mut">Sin series registradas</li>';
+}
+function render() {
+  if (st.a === st.b) { $('#face').innerHTML = '<p class="verdict" style="margin-top:28px">Elige dos equipos distintos.</p>'; $('#ins').innerHTML = ''; return; }
+  const A = T[BY[st.a]], B = T[BY[st.b]], bo = st.bo, sim = simulate(A, B, bo), pA = sim.pA, ca = colA(), cb = colB();
+  try { localStorage.setItem('cs2pred', JSON.stringify(st)); } catch (e) {}
+  const fav = pA >= .5 ? A : B, pf = Math.max(pA, 1 - pA), fc = pA >= .5 ? 'ca' : 'cb';
+  const verdict = pf < .55 ? 'Partido muy igualado' : `<b class="${fc}">${esc(fav.name)}</b> es ${pf < .62 ? 'ligero favorito' : pf < .72 ? 'favorito' : 'claro favorito'}`;
+  $('#face').innerHTML = `<div class="vs">
+      <div class="side">${crest(A.name, ca)}<div><div class="tn">${esc(A.name)}</div><div class="pct ca">${(100 * pA).toFixed(0)}<small> %</small></div></div></div>
+      <div class="mid"><b>VS</b>Bo${bo}</div>
+      <div class="side r">${crest(B.name, cb)}<div><div class="tn">${esc(B.name)}</div><div class="pct cb">${(100 * (1 - pA)).toFixed(0)}<small> %</small></div></div></div></div>
+    <div class="tug" role="img" aria-label="Probabilidad de ganar la serie: ${esc(A.name)} ${pc(pA)}, ${esc(B.name)} ${pc(1 - pA)}"><i style="width:${100 * pA}%"></i></div>
+    <p class="verdict">${verdict} para ganar la serie.</p>`;
+  // insight cards
+  const nm = {}; for (const s in sim.score) { const [x, y] = s.split('-').map(Number); nm[x + y] = (nm[x + y] || 0) + sim.score[s]; }
+  const scs = Object.entries(sim.score).sort((x, y) => y[1] - x[1]);
+  const idx = POOL.map((m, j) => j).sort((x, y) => sim.played[y] - sim.played[x]);
+  const mapsCard = bo === 1
+    ? `<div class="ic"><h3>Número de mapas</h3><p class="mut" style="margin:0">En Bo1 se juega un único mapa.</p></div>`
+    : `<div class="ic"><h3>Número de mapas</h3><div class="hb">${Object.keys(nm).sort().map(k => hbar(`${k} mapas`, nm[k], '#e9edf5')).join('')}</div><p class="mut" style="margin:10px 0 0;font-size:14px">Media esperada: ${nf(sim.expMaps)} mapas.</p></div>`;
+  const scCard = `<div class="ic"><h3>Marcador más probable</h3><div class="hb">${scs.slice(0, bo === 1 ? 2 : 4).map(([s, v]) => { const aw = +s.split('-')[0] > +s.split('-')[1]; return hbar(`<span class="${aw ? 'ca' : 'cb'}">${esc(short(aw ? A.name : B.name))}</span> ${aw ? s : s.split('-').reverse().join('-')}`, v, aw ? ca : cb, scs[0][1]); }).join('')}</div></div>`;
+  const pv = j => bo === 1 ? sim.dec[j] : sim.played[j];
+  const topCard = `<div class="ic"><h3>${bo === 1 ? 'Mapa más probable' : 'Mapas que más se jugarán'}</h3><div class="hb">${idx.slice(0, 3).map(j => hbar(esc(POOL[j]), pv(j), '#e9edf5')).join('')}</div></div>`;
+  $('#ins').innerHTML = mapsCard + scCard + topCard;
+  // comparison
+  const h2h = D.series.filter(s => (s[1] === A.name && s[2] === B.name) || (s[1] === B.name && s[2] === A.name)).reverse();
+  const wa = h2h.filter(s => (s[1] === A.name ? s[3] > s[4] : s[4] > s[3])).length;
+  const m6 = t => POOL.reduce((x, m) => x + t.exp[m], 0);
+  const rows = [
+    ['Elo del equipo', A.elo, B.elo, 1400, v => v.toFixed(0)],
+    ['Elo de la alineación', A.lineup, B.lineup, 1400, v => v.toFixed(0)],
+    ['Forma reciente', A.form, B.form, 0, v => pc(v)],
+    [`Puntos VRS (${fd(D.meta.vrs_date)})`, A.vrs ? A.vrs[1] : null, B.vrs ? B.vrs[1] : null, 800, (v, t) => v == null ? '—' : v + `<span class="mut" style="font-size:14px"> #${t.vrs[0]}</span>`],
+    ['Mapas jugados (6 meses)', m6(A), m6(B), 0, v => v],
+    ['Cara a cara (24 meses)', wa, h2h.length - wa, 0, v => v],
+  ];
+  $('#cmp').innerHTML = rows.map(([l, a, b, base, f]) => {
+    const mx = Math.max(a ?? base, b ?? base) - base || 1, wA = a == null ? 0 : 100 * (a - base) / mx, wB = b == null ? 0 : 100 * (b - base) / mx;
+    const ba = a != null && (b == null || a > b), bb = b != null && (a == null || b > a);
+    return `<div class="cr"><span class="v ca" style="${ba ? '' : 'font-weight:500'}">${f(a, A)}</span><span class="t lft"><i style="width:${wA}%;background:var(--a)" class="${ba ? '' : 'dim'}"></i></span><span class="l">${l}</span><span class="t rgt"><i style="width:${wB}%;background:var(--b)" class="${bb ? '' : 'dim'}"></i></span><span class="t sp"><i style="width:${wA + wB ? 100 * wA / (wA + wB) : 50}%;background:var(--a)"></i><i style="flex:1"></i></span><span class="v ra cb" style="${bb ? '' : 'font-weight:500'}">${f(b, B)}</span></div>`;
+  }).join('');
+  // maps
+  $('#mapsub').textContent = bo === 1 ? 'En Bo1 cada equipo banea tres mapas y se juega el que queda.' : 'Ordenados de más a menos probable que se jueguen en este Bo' + bo + '.';
+  const legend = `<article class="mc lg"><div class="mb"><h3>Cómo leer cada mapa</h3>
+    <p><b class="lgk">54 %</b> Etiqueta de la imagen: probabilidad de que ${bo === 1 ? 'sea el mapa del partido' : 'el mapa se juegue'}.</p>
+    <p><span class="lgb"><i></i></span> Barra gruesa: probabilidad de ganar el mapa, <span class="ca">${esc(short(A.name))}</span> a la izquierda y <span class="cb">${esc(short(B.name))}</span> a la derecha.</p>
+    ${bo === 1 ? '' : '<p><span class="lgb thin"><i></i><i></i><i></i></span> Barra fina: quién lo elegiría. Pick de cada equipo o decider (gris).</p>'}
+    <p>Tabla: récord de cada equipo en el mapa en 6 meses y, de HLTV en los últimos 3 meses, % de pick y de ban y % de rondas ganadas de CT y de T. «–» si no lo ha jugado.</p>
+    <p class="mut">Las ilustraciones son propias, no imágenes del juego.</p></div></article>`;
+  const f0 = x => x == null ? '–' : Math.round(x);
+  $('#maps').innerHTML = legend + idx.map(j => {
+    const m = POOL[j], p = sim.P[j], ha = A.hltv[m], hb = B.hltv[m];
+    const pick = bo === 1 ? '' : `<div><div class="pk" title="Pick ${esc(A.name)} ${pc(sim.pickA[j])}, pick ${esc(B.name)} ${pc(sim.pickB[j])}, decider ${pc(sim.dec[j])}"><i style="width:${100 * sim.pickA[j]}%;background:var(--a)"></i><i style="width:${100 * sim.pickB[j]}%;background:var(--b)"></i><i style="width:${100 * sim.dec[j]}%;background:var(--mut)"></i></div>
+      <div class="mut" style="font-size:13px;margin-top:3px">Pick <span class="ca">${pc(sim.pickA[j])}</span> · <span class="cb">${pc(sim.pickB[j])}</span> · decider ${pc(sim.dec[j])}</div></div>`;
+    return `<article class="mc"><div class="art">${mapArt(m)}<span class="chip"><b>${pc(pv(j))}</b> se juega</span></div><div class="mb"><h3>${esc(m)}</h3>
+      <div class="wp"><div class="lr"><span class="ca">${pc(p)}</span><span class="mut" style="font:500 13px Barlow,sans-serif;align-self:center">gana el mapa</span><span class="cb">${pc(1 - p)}</span></div><div class="br"><i style="width:${100 * p}%"></i></div></div>${pick}
+      <div class="kv"><span class="hd"></span><span class="hd ca">${esc(short(A.name))}</span><span class="hd cb">${esc(short(B.name))}</span>
+        <span>Récord</span><span>${A.rec[m][0]}-${A.rec[m][1]}</span><span>${B.rec[m][0]}-${B.rec[m][1]}</span>
+        <span>Pick / ban</span><span>${f0(ha?.pick)} / ${f0(ha?.ban)} %</span><span>${f0(hb?.pick)} / ${f0(hb?.ban)} %</span>
+        <span>Rondas CT / T</span><span>${f0(ha?.ct)} / ${f0(ha?.t)} %</span><span>${f0(hb?.ct)} / ${f0(hb?.t)} %</span></div></div></article>`;
+  }).join('');
+  // players
+  const q = D.pm.res_kills;
+  $('#players').innerHTML = [[A, 1, ca, 'a'], [B, -1, cb, 'b']].map(([t, side, col, c]) => `<div><div class="th">${crest(t.name, col, '')}<h3>${esc(t.name)}</h3></div>${t.players.map(p => {
+    const r = proj(p, sim, side);
+    return `<div class="pc">${avatar(p, col)}<div><span class="pn">${esc(p.nick)}</span>${p.cc ? `<span class="cc">${esc(p.cc)}</span>` : ''}</div>
+      <div class="ks"><b class="c${c}">${nf(r.km)}</b><div>kills/mapa · ${Math.max(0, Math.round(r.km + q['0.25']))}–${Math.round(r.km + q['0.75'])}</div></div>
+      <div class="ps"><span>ADR <b>${r.adr.toFixed(0)}</b></span><span>KAST <b>${r.kast.toFixed(0)} %</b></span><span>K/D <b>${nf(r.kd, 2)}</b></span><span>Kills en la serie <b>${nf(r.K)}</b></span></div></div>`;
+  }).join('')}</div>`).join('');
+  // history
+  const mine = n => D.series.filter(s => s[1] === n || s[2] === n).slice(-8).reverse();
+  const hh = h2h.map(s => {
+    const [d, t1, , s1, s2, ev, bo2, , mm] = s, aIs1 = t1 === A.name, a = aIs1 ? s1 : s2, b = aIs1 ? s2 : s1;
+    const maps = mm.map(([m, x, y]) => { const ma = aIs1 ? x : y, mb = aIs1 ? y : x; return `${esc(m)} <span class="${ma > mb ? 'ca' : 'cb'}">${ma}-${mb}</span>`; }).join(' · ');
+    return `<li><span class="tag ${a > b ? 'W' : 'L'}">${a}-${b}</span><span class="w ${a > b ? 'ca' : 'cb'}">Gana ${esc(a > b ? A.name : B.name)}</span><span class="mut nw">${fd(d)}</span><span class="ev">${esc(D.events[ev])} · Bo${bo2}${maps ? '<br>' + maps : ''}</span></li>`;
+  }).join('');
+  $('#hist').innerHTML = `<div><div class="th">${crest(A.name, ca, '')}<h3>${esc(A.name)}</h3></div><ul class="ls">${results(mine(A.name), A.name)}</ul></div>
+    <div><div class="th"><h3>Enfrentamientos: <span class="ca">${wa}</span>–<span class="cb">${h2h.length - wa}</span></h3></div><ul class="ls">${hh || '<li class="mut">No se han enfrentado en los últimos 24 meses</li>'}</ul></div>
+    <div><div class="th">${crest(B.name, cb, '')}<h3>${esc(B.name)}</h3></div><ul class="ls">${results(mine(B.name), B.name)}</ul></div>`;
+}
+function fill() {
+  const opts = T.map((t, i) => `<option value="${esc(t.name)}">${i + 1}. ${esc(t.name)}</option>`).join('');
+  $('#ta').innerHTML = opts; $('#tb').innerHTML = opts;
+  if (!(st.a in BY)) st.a = T[0].name; if (!(st.b in BY)) st.b = T[1].name;
+  $('#ta').value = st.a; $('#tb').value = st.b;
+  document.querySelectorAll('#bo button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.bo === st.bo));
+}
+async function load() {
+  const res = await fetch('data.json'); const rd = res.body.getReader(); const parts = []; let n = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; $('#note').textContent = 'Cargando datos… ' + Math.round(n / 1024) + ' KB'; }
+  const buf = new Uint8Array(n); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  D = JSON.parse(new TextDecoder().decode(buf)); T = D.teams; POOL = D.meta.pool; T.forEach((t, i) => BY[t.name] = i);
+  const M = D.meta.metrics, c = x => String(x).replace('.', ',');
+  $('#note').textContent = `Datos hasta el ${fd(D.meta.data_end)} · ${T.length} equipos`;
+  $('#rel').innerHTML = [[pc(M.series_acc), 'de las series las ganó el favorito'], [pc(M.series_acc_t1), 'en partidos de tier 1'], [pc(M.pick_hit), 'de probabilidad tenían los mapas jugados (el azar daría ' + pc(2 / 7) + ')'], ['±' + c(M.kills_mae), 'kills de error medio por mapa y jugador']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#how').innerHTML = `<p><b>Datos.</b> Partidos de tier 1, 2 y 3 de CS2 desde 2023 hasta el ${fd(D.meta.data_end)}, del dataset de Kaggle «CS2 Professional Esports Matches», recopilado de HLTV (${M.n_series.toLocaleString('es-ES')} series en el periodo de prueba). Pick/ban y rondas CT/T: últimos 3 meses, del scraper diario de HLTV. Puntos VRS del ${fd(D.meta.vrs_date)}. Solo aparecen equipos con 8 mapas o más en 6 meses.</p>
+  <p><b>Quién gana cada mapa.</b> Regresión logística con la diferencia de Elo del equipo (ajustado por margen de rondas), el Elo medio de los cinco jugadores de la última alineación, el Elo de cada equipo en ese mapa, la forma reciente y la experiencia en el mapa. AUC ${c(M.map_auc)} en la prueba (${c(M.map_auc_t1)} en tier 1).</p>
+  <p><b>Veto, mapas y serie.</b> Se simulan 6.000 vetos: cada equipo banea y elige según su probabilidad de ganar el mapa y lo a menudo que lo juega, y quién empieza el veto se sortea. Combinando los mapas de cada veto salen la probabilidad de la serie, el marcador y el número de mapas. La probabilidad final se calibra con datos anteriores al periodo de prueba. AUC por serie ${c(M.series_auc)} (${c(M.series_auc_t1)} en tier 1).</p>
+  <p><b>Jugadores.</b> Media móvil de kills, muertes, ADR y KAST por ronda, acercada a la media general si un jugador tiene pocos mapas y ajustada según lo favorito que sea su equipo en cada mapa. Un mapa desequilibrado tiene menos rondas y, por tanto, menos kills.</p>
+  <p><b>Lo que no sabe.</b> Suplentes de última hora (usa la última alineación conocida), si es LAN u online, quién tiene la elección del veto y cambios de parche o de pool posteriores a los datos. Si falta un dato de HLTV aparece «–». Los escudos, avatares e ilustraciones de mapas son originales: no son logos oficiales, fotos ni imágenes del juego. No es una herramienta para apostar: con estos márgenes de error no sirve para eso.</p>`;
+  fill(); render();
+}
+$('#ta').addEventListener('change', e => { st.a = e.target.value; render(); });
+$('#tb').addEventListener('change', e => { st.b = e.target.value; render(); });
+$('#swap').addEventListener('click', () => { [st.a, st.b] = [st.b, st.a]; fill(); render(); });
+document.querySelectorAll('#bo button').forEach(b => b.addEventListener('click', () => { st.bo = +b.dataset.bo; fill(); render(); }));
+load().catch(e => { $('#note').textContent = 'No se pudieron cargar los datos: ' + e.message; });
+}
+</script>
+</body>
+</html>
