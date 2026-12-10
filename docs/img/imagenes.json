@@ -1,4 +1,13 @@
 {
  "equipos": {},
- "mapas": {}
+ "mapas": {
+  "ancient": "mapas/ancient.jpg",
+  "anubis": "mapas/anubis.jpg",
+  "dust2": "mapas/dust2.jpg",
+  "inferno": "mapas/inferno.jpg",
+  "mirage": "mapas/mirage.jpg",
+  "nuke": "mapas/nuke.jpg",
+  "train": "mapas/train.jpg",
+  "vertigo": "mapas/vertigo.jpg"
+ }
 }

@@ -138,7 +138,7 @@ table.mt{width:100%;border-collapse:collapse}
 .mt td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mt th:first-child,.mt td:first-child{text-align:left;padding-left:0}.mt th.c{text-align:center}
 .mname{display:flex;align-items:center;gap:10px;font:700 var(--t3) "Barlow Condensed",sans-serif}
-.sw{position:relative;width:40px;height:26px;border-radius:5px;overflow:hidden;flex:none}.sw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sw{position:relative;width:72px;height:40px;border-radius:6px;overflow:hidden;flex:none}.sw.s{width:36px;height:22px;border-radius:4px}.mlab{display:inline-flex;align-items:center;gap:8px}.sw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mt td.gw{width:34%}
 .wl{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.4em;gap:8px;align-items:center}.wl b:first-child{text-align:left}
 .two>span{display:block}
@@ -347,7 +347,7 @@ const gauss = R => Math.sqrt(-2 * Math.log(R())) * Math.cos(6.283185307 * R());
 const MAPCOL = {Mirage: ['#f6c98b', '#b3743d'], Dust2: ['#f3d9a4', '#9c6f3a'], Inferno: ['#fbd7b4', '#a9512f'], Nuke: ['#c9d6e4', '#6c7a8b'], Ancient: ['#cfe6c2', '#4e7a49'], Anubis: ['#fde4ae', '#2f8a92'], Cache: ['#d9dcc7', '#777c64'], Overpass: ['#cfe0d8', '#5d7f72'], Train: ['#d6d6d6', '#6b6b6b'], Vertigo: ['#d7e4f0', '#5c7690']};
 const imgFor = (kind, key) => { const f = IMGS[kind] && IMGS[kind][slug(key)]; return f ? 'img/' + f : ''; };
 const teamLogo = name => { const s = imgFor('equipos', name); return s ? `<img src="${esc(s)}" alt="">` : ''; };
-const mapSw = m => { const c = MAPCOL[m] || ['#d5dbe6', '#717b8d'], s = imgFor('mapas', m); return `<span class="sw" style="background:linear-gradient(135deg,${c[0]},${c[1]})">${s ? `<img src="${esc(s)}" alt="" loading="lazy">` : ''}</span>`; };
+const mapSw = (m, cls = '') => { const c = MAPCOL[m] || ['#d5dbe6', '#717b8d'], s = imgFor('mapas', m); return `<span class="sw ${cls}" style="background:linear-gradient(135deg,${c[0]},${c[1]})">${s ? `<img src="${esc(s)}" alt="" loading="lazy">` : ''}</span>`; };
 
 /* ---------- model: one calibration (c) on the map logit, used by every number on the page ---------- */
 function mapProbs(A, B) {
@@ -479,7 +479,7 @@ function renderIns(A, B, bo, sim, fx) {
     : `<div class="card"><h3>Número de mapas</h3><div class="hb">${Object.keys(nm).sort().map(k => hb(`${k} mapas`, nm[k])).join('')}</div><p class="mut sm" style="margin-top:10px">Media: ${nf(sim.expMaps)} mapas.</p></div>`;
   const c2 = `<div class="card"><h3>Marcador más probable</h3><div class="hb">${scs.slice(0, bo === 1 ? 2 : 4).map(([s, v]) => { const [x, y] = s.split('-').map(Number), aw = x > y;
     return hb(`<span class="${aw ? 'at' : 'bt'}">${esc(disp(aw ? A.name : B.name))}</span> ${Math.max(x, y)}-${Math.min(x, y)}`, v, aw ? 'var(--a)' : 'var(--b)', scs[0][1]); }).join('')}</div></div>`;
-  const c3 = `<div class="card"><h3>${fx ? 'Mapas del veto' : bo === 1 ? 'Mapa más probable' : 'Mapas que más se jugarán'}</h3><div class="hb">${idx.map(j => hb(esc(POOL[j]), fx ? sim.played[j] : pv(j))).join('')}</div></div>`;
+  const c3 = `<div class="card"><h3>${fx ? 'Mapas del veto' : bo === 1 ? 'Mapa más probable' : 'Mapas que más se jugarán'}</h3><div class="hb">${idx.map(j => hb(`<span class="mlab">${mapSw(POOL[j], 's')}${esc(POOL[j])}</span>`, fx ? sim.played[j] : pv(j))).join('')}</div></div>`;
   $('#ins').innerHTML = c1 + c2 + c3;
 }
 function renderVeto(A, B, bo, fx) {
