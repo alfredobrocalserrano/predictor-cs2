@@ -22,7 +22,7 @@ series = df[(df.is_total == True) & df.score1_match.notna()].copy()
 maps = df[(df.is_total == False) & df.map_name.notna() & df.score1_game.notna()].copy()
 
 # ---- active map pool (last 90 days) ----
-recent = maps[maps.datetime >= END - pd.Timedelta(days=90)]
+recent = maps[maps.datetime >= END - pd.Timedelta(days=45)]   # short window so a rotated-out map drops quickly
 POOL = recent.map_name.value_counts().head(7).index.tolist()
 POOL = sorted(POOL)
 
@@ -49,14 +49,35 @@ def exp_counts(team):
     return out
 
 
+# dataset name -> HLTV name, where normalising is not enough (checked by roster)
+ALIASES = {"FaZe Clan": "FaZe", "1w Team": "1win", "FUT Esports": "FUT", "Sashi Esport": "Sashi",
+           "Prestige Esport": "Prestige", "DENDELE CS": "DENDELE"}
+NO_MATCH = {"Team Flacons"}   # not Team Falcons
+
+
 def norm(n):
-    n = n.lower().replace("esports", "").replace("gaming", "").replace("team ", "").replace(" team", "")
+    n = n.lower()
+    n = re.sub(r"\b(team|esports?|gaming|clan|club)\b", "", n)
     return re.sub(r"[^a-z0-9]", "", n)
+
+
+def hkey(team):
+    if team in NO_MATCH:
+        return None
+    return norm(ALIASES.get(team, team))
 
 
 # HLTV snapshot (last 3 months) for CT/T and pick/ban
 hl = pd.read_csv(f"{HLTV}/hltv_cs2_team_map_stats.csv")
 hl = hl[hl.Timeframe == "Last 3 Months"]
+# the scraper can keep an old map name after a pool change (e.g. Cache listed as Overpass)
+played3 = hl.groupby("Map")["Times played"].sum()
+missing = [m for m in POOL if played3.get(m, 0) == 0]
+extra = [m for m, n in played3.items() if n > 0 and m not in POOL]
+MAP_FIX = dict(zip(extra, missing)) if len(missing) == len(extra) == 1 else {}
+if MAP_FIX:
+    print("HLTV map name fix:", MAP_FIX)
+hl = hl.assign(Map=hl.Map.replace(MAP_FIX))
 hl_by = {norm(t): g for t, g in hl.groupby("Team")}
 vr = pd.read_csv(f"{HLTV}/hltv_valve_rankings.csv")
 vr["Date"] = pd.to_datetime(vr.Date)
@@ -102,7 +123,7 @@ for t in sorted(teams, key=lambda x: -st["team_elo"][x]):
         a = mp180[(mp180.map_name == m) & ((mp180.team1 == t) | (mp180.team2 == t))]
         w = int(((a.team1 == t) & (a.score1_game > a.score2_game)).sum() + ((a.team2 == t) & (a.score2_game > a.score1_game)).sum())
         rec[m] = [w, len(a) - w]
-    h = hl_by.get(norm(t))
+    h = hl_by.get(hkey(t)) if hkey(t) else None
     hlx = {}
     if h is not None:
         for r in h.itertuples():
@@ -116,7 +137,8 @@ for t in sorted(teams, key=lambda x: -st["team_elo"][x]):
         "last": last_seen[t].date().isoformat(),
         "off": {m: round(st["map_off"].get(f"{t}|||{m}", 0.0), 2) for m in POOL},
         "exp": {m: ec.get(m, 0) for m in POOL},
-        "rec": rec, "players": players, "hltv": hlx, "vrs": vrs.get(norm(t)),
+        "rec": rec, "players": players, "hltv": hlx, "vrs": vrs.get(hkey(t)) if hkey(t) else None,
+        "maps180": int(sum(ec.get(m, 0) for m in POOL)), "complete": len(players) >= 5,
     })
     tidx[t] = len(TEAMS) - 1
 
@@ -147,13 +169,10 @@ print("player pool:", len(POOLP))
 out = {
     "pool_players": POOLP,
     "meta": {"data_end": END.strftime("%Y-%m-%d"), "built": pd.Timestamp.now().strftime("%Y-%m-%d"), "vrs_date": VRS_DATE,
-             "pool": POOL, "test": model["test"],
-             # figures from train_map.py / series_model.py / players.py runs (test window 2026-05-01 → data end)
-             "metrics": {"map_auc": 0.630, "map_auc_t1": 0.641, "series_auc": round(model["test"]["series_auc"], 3),
-                         "series_acc": round(model["test"]["series_acc"], 3), "series_acc_t1": 0.647, "series_auc_t1": 0.688,
-                         "n_series": model["test"]["n_series"], "pick_hit": round(model["test"]["pick_hit"], 3),
-                         "kills_mae": round(pl["mae"]["kills_map"], 2)}},
-    "model": {"w": model["w"], "b1": model["b1"], "b2": model["b2"], "a_cal": model["a_cal"]},
+             "pool": POOL,
+             "test": model["test"], "kills": {"mae": pl["mae"]["kills_map"], "mae_naive": pl["mae"]["kills_map_naive"], "sd": pl["sd_kills"]},
+             "markets_eval": mk.get("eval", {})},
+    "model": {"w": model["w"], "c": model["c"], "b1": model["b1"], "b2": model["b2"]},
     "pm": {k: pl[k] for k in ("pop", "gamma", "rounds_a", "rounds_b", "res_kills", "res_adr", "mae", "sd_kills")},
     "mk": mk,
     "teams": TEAMS, "events": events, "series": SER,
@@ -163,6 +182,11 @@ open("work/data.json", "w").write(s)
 os.makedirs("docs", exist_ok=True)
 open("docs/data.json", "w").write(s)
 print("teams:", len(TEAMS), "| series:", len(SER), "| json KB:", round(len(s) / 1024))
+top30 = TEAMS[:30]
+print("coverage: HLTV map stats %d/%d, VRS %d/%d, full lineup %d/%d" % (sum(1 for t in TEAMS if t["hltv"]), len(TEAMS),
+      sum(1 for t in TEAMS if t["vrs"]), len(TEAMS), sum(1 for t in TEAMS if t["complete"]), len(TEAMS)))
+print("WARNING top-30 without HLTV map stats:", [t["name"] for t in top30 if not t["hltv"]])
+print("WARNING top-30 without VRS:", [t["name"] for t in top30 if not t["vrs"]])
 for n in ("Team Spirit", "FURIA Esports"):
     t = TEAMS[tidx[n]]
     print(n, t["elo"], t["lineup"], [p["nick"] for p in t["players"]], "vrs", t["vrs"], "hltv maps", list(t["hltv"])[:3])

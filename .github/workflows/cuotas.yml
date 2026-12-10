@@ -27,17 +27,16 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependencias
         run: pip install -r requirements.txt
-      - name: Comprobar la clave de OddsPapi
-        run: |
-          if [ -z "$ODDSPAPI_KEY" ]; then
-            echo "::error::Falta el secreto ODDSPAPI_KEY (ver README)."
-            exit 1
-          fi
+      - name: Sin clave de OddsPapi
+        if: env.ODDSPAPI_KEY == ''
+        run: echo "::warning::Falta el secreto ODDSPAPI_KEY; no se descargan cuotas (ver README)."
       - name: Descargar cuotas y registrar predicciones
+        if: env.ODDSPAPI_KEY != ''
         run: |
           python pipeline/odds.py
           python pipeline/registro.py log
       - name: Guardar cambios
+        if: env.ODDSPAPI_KEY != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

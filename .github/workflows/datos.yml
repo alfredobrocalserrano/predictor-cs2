@@ -22,6 +22,7 @@ jobs:
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      HAS_KAGGLE: ${{ secrets.KAGGLE_API_TOKEN != '' || (secrets.KAGGLE_USERNAME != '' && secrets.KAGGLE_KEY != '') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,13 +30,11 @@ jobs:
           python-version: "3.12"
       - name: Instalar dependencias
         run: pip install -r requirements.txt kaggle
-      - name: Comprobar credenciales de Kaggle
-        run: |
-          if [ -z "$KAGGLE_API_TOKEN" ] && { [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; }; then
-            echo "::error::Faltan los secretos de Kaggle: KAGGLE_USERNAME y KAGGLE_KEY, o KAGGLE_API_TOKEN (ver README)."
-            exit 1
-          fi
+      - name: Sin credenciales de Kaggle
+        if: env.HAS_KAGGLE != 'true'
+        run: echo "::warning::Faltan los secretos de Kaggle (KAGGLE_USERNAME y KAGGLE_KEY, o KAGGLE_API_TOKEN); no se actualizan los datos (ver README)."
       - name: Descargar datos
+        if: env.HAS_KAGGLE == 'true'
         run: |
           mkdir -p data/raw data/hltv
           kaggle datasets download ektarr/counter-strike-pro-matches -p data/raw --unzip
@@ -45,10 +44,13 @@ jobs:
             curl -fsSL "https://raw.githubusercontent.com/StrandedPond/hltv_scraper/main/$f" -o "data/hltv/$f"
           done
       - name: Reentrenar y regenerar la web
+        if: env.HAS_KAGGLE == 'true'
         run: ./actualizar.sh
       - name: Anotar resultados del registro
+        if: env.HAS_KAGGLE == 'true'
         run: python pipeline/registro.py settle
       - name: Guardar cambios
+        if: env.HAS_KAGGLE == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

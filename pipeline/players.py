@@ -18,11 +18,12 @@ def nick(s):
 
 
 def main():
-    w = json.load(open("work/model.json"))["w"]
+    M = json.load(open("work/model.json"))
+    w_val = np.array(M["w_tr"]) * M["c"]   # validation: weights fitted only before the test window
     feats = pd.read_parquet("work/map_features.parquet")
     feats["exp_diff"] = np.log1p(feats.exp1) - np.log1p(feats.exp2)
     x = feats[["elo_diff", "lineup_diff", "mapoff_diff", "form_diff", "exp_diff"]].to_numpy(float)
-    feats["logit1"] = x @ np.array(w)
+    feats["logit1"] = x @ w_val
     key = feats.set_index(["match_id", "map_name"])["logit1"]
 
     df = pd.read_csv(f"{RAW}/cs2_all_tiers_games.csv", low_memory=False)
@@ -91,25 +92,27 @@ def main():
         mae_proj = np.abs(a[s] - (a[f"proj_{s}"] + gam[s] * a.logit)).mean()
         mae_pop = np.abs(a[s] - pop[s]).mean()
         print(f"  {s:5s} MAE model={mae_proj:.4f}  vs population mean={mae_pop:.4f}  ({(1 - mae_proj / mae_pop) * 100:.1f}% better)")
-    # kills per map, using actual rounds -> to isolate KPR skill
-    a = te
-    kills_hat = (a.proj_kpr + gam["kpr"] * a.logit) * a.rounds
-    print(f"  kills/map MAE={np.abs(a.kills - kills_hat).mean():.2f}  vs naive={np.abs(a.kills - pop['kpr'] * a.rounds).mean():.2f}")
+    # expected rounds per map from closeness |p-0.5|, fitted before the test window
+    mf = feats[(feats.datetime >= "2025-01-01") & (feats.datetime < SPLIT)].copy()
+    mf["close"] = np.abs(1 / (1 + np.exp(-mf.logit1)) - 0.5)
+    rr = LinearRegression().fit(mf[["close"]], mf.rounds)
+    print("rounds ~ %.2f + %.2f*|p-0.5|" % (rr.intercept_, rr.coef_[0]))
+    # kills per map as the web predicts them: expected rounds, not the real ones
+    a = te.copy()
+    a["exp_rounds"] = rr.intercept_ + rr.coef_[0] * np.abs(1 / (1 + np.exp(-a.logit)) - 0.5)
+    kills_hat = (a.proj_kpr + gam["kpr"] * a.logit) * a.exp_rounds
+    print(f"  kills/map MAE={np.abs(a.kills - kills_hat).mean():.2f}  vs naive={np.abs(a.kills - pop['kpr'] * a.exp_rounds).mean():.2f}")
     res_k = (a.kills - kills_hat).quantile([.1, .25, .75, .9]).round(2).to_dict()
     sd_k = float((a.kills - kills_hat).std())
     print(f"  kills residual sd per map: {sd_k:.2f}")
     aa = a.dropna(subset=["adr"]); res_adr = (aa.adr - (aa.proj_adr + gam["adr"] * aa.logit)).quantile([.1, .25, .75, .9]).round(2).to_dict()
     print("  kills residual quantiles:", res_k, "| adr:", res_adr)
 
-    # expected rounds per map as a function of closeness |p-0.5|
-    mf = feats[feats.datetime >= "2025-01-01"].copy()
-    pr = 1 / (1 + np.exp(-mf.logit1))
-    mf["close"] = np.abs(pr - 0.5)
-    rr = LinearRegression().fit(mf[["close"]], mf.rounds)
-    print("rounds ~ %.2f + %.2f*|p-0.5|" % (rr.intercept_, rr.coef_[0]))
 
+    inside = float(((a.kills - kills_hat >= res_k[0.25]) & (a.kills - kills_hat <= res_k[0.75])).mean())
+    print(f"  share of maps inside the 25-75% range: {inside:.2f}")
     out = {"pop": pop, "gamma": gam, "res_kills": {str(k): v for k, v in res_k.items()}, "res_adr": {str(k): v for k, v in res_adr.items()},
-           "mae": {"kills_map": float(np.abs(a.kills - kills_hat).mean())}, "sd_kills": sd_k, "rounds_a": float(rr.intercept_), "rounds_b": float(rr.coef_[0]),
+           "mae": {"kills_map": float(np.abs(a.kills - kills_hat).mean()), "kills_map_naive": float(np.abs(a.kills - pop["kpr"] * a.exp_rounds).mean())}, "sd_kills": sd_k, "rounds_a": float(rr.intercept_), "rounds_b": float(rr.coef_[0]),
            "players": {str(pid): {"nick": st["nick"], "team": st["team"], "n": st["n"], "last": st["last"].isoformat(),
                                   **{s: (min(st["n"], 1 / ALPHA) * st[s] + SHRINK * pop[s]) / (min(st["n"], 1 / ALPHA) + SHRINK) for s in STATS}}
                        for pid, st in state.items()}}

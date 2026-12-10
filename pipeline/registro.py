@@ -3,8 +3,10 @@
     python pipeline/registro.py log     # after odds.py: logs fixtures starting in the next 36 h
     python pipeline/registro.py settle  # after a data update: fills in results from data/raw
 
-Predictions are for Bo3 (fixtures do not say the format) and use the same
-model, veto simulation and calibration as the web page.
+Predictions are for Bo3 (fixtures do not say the format); settle stores the real
+format so the page can leave out series that were not Bo3. Each run also records
+the latest Pinnacle price before the start ("close"), to measure closing-line value.
+Uses the same model, veto simulation and calibration as the web page.
 """
 import datetime as dt
 import json
@@ -38,9 +40,8 @@ def predict(D, t1, t2, bo=3):
         s[f"off|{m}"] = A["off"][m] - B["off"][m]
         s[f"e1|{m}"], s[f"e2|{m}"] = A["exp"][m], B["exp"][m]
     m = D["model"]
-    ps = sm.predict_series(s, np.array(m["w"]), m["b1"], m["b2"], n=8000)[0]
-    ps = min(max(ps, 1e-6), 1 - 1e-6)
-    return float(1 / (1 + np.exp(-m["a_cal"] * np.log(ps / (1 - ps)))))
+    ps = sm.predict_series(s, np.array(m["w"]) * m.get("c", 1.0), m["b1"], m["b2"], n=8000)[0]
+    return float(min(max(ps, 1e-6), 1 - 1e-6))
 
 
 def log():
@@ -53,7 +54,14 @@ def log():
     seen = {x["id"] for x in reg["items"]}
     now = dt.datetime.now(dt.timezone.utc)
     added = 0
-    for f in json.load(open("docs/odds.json")).get("fixtures", []):
+    fixtures = json.load(open("docs/odds.json")).get("fixtures", [])
+    # closing-line proxy: keep the latest Pinnacle (or best) price for pending, not-yet-started items
+    latest = {f["id"]: f.get("odds") or {} for f in fixtures}
+    for x in reg["items"]:
+        o = latest.get(x["id"])
+        if x.get("result") is None and o and x.get("start", "") > now.strftime("%Y-%m-%dT%H:%M:%SZ"):
+            x["close"] = o.get("pinnacle") or [max(v[i] for v in o.values()) for i in (0, 1)]
+    for f in fixtures:
         if f["id"] in seen or f.get("team1") not in names or f.get("team2") not in names or not f.get("odds"):
             continue
         try:
@@ -68,7 +76,7 @@ def log():
         market = (1 / ref[0]) / (1 / ref[0] + 1 / ref[1])
         reg["items"].append({"id": f["id"], "logged": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "start": f["start"],
                              "tournament": f.get("tournament", ""), "team1": f["team1"], "team2": f["team2"], "bo": 3,
-                             "p1": round(predict(D, f["team1"], f["team2"]), 4), "best": best,
+                             "p1": round(predict(D, f["team1"], f["team2"]), 4), "best": best, "pin": odds.get("pinnacle"),
                              "market": round(market, 4), "result": None})
         added += 1
     json.dump(reg, open(OUT, "w"), ensure_ascii=False, indent=1)
@@ -99,6 +107,7 @@ def settle():
         if a == b:
             continue
         x["result"], x["score"] = int(a > b), f"{a}-{b}"
+        x["bo_real"] = int(r.bestOf) if pd.notna(r.bestOf) else None
         done += 1
     json.dump(reg, open(OUT, "w"), ensure_ascii=False, indent=1)
     print(f"Resultados añadidos: {done} de {len(pending)} pendientes.")

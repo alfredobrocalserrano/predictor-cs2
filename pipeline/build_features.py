@@ -193,8 +193,15 @@ def main():
                         for k in PERF_KEYS:
                             if pd.notna(obs[k]):
                                 cur[k] = (1 - PERF_ALPHA) * cur[k] + PERF_ALPHA * float(obs[k])
-                last_lineup[t1] = ids1
-                last_lineup[t2] = ids2
+                # a map row can miss some player ids: complete with the previous lineup
+                for tm, ids in ((t1, ids1), (t2, ids2)):
+                    lu = list(ids)
+                    for pid in last_lineup.get(tm, []):
+                        if len(lu) >= 5:
+                            break
+                        if pid not in lu:
+                            lu.append(pid)
+                    last_lineup[tm] = lu
         elif pd.notna(s.score1_match) and pd.notna(s.score2_match) and s.score1_match != s.score2_match:
             y = int(s.score1_match > s.score2_match)
             e = expected(team_elo[t1] - team_elo[t2])
