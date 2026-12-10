@@ -8,6 +8,8 @@ Web que predice partidos profesionales de **Counter-Strike 2**. Eliges dos equip
 - Kills, ADR, KAST y K/D esperados de cada jugador, con su rango habitual.
 - Forma reciente de cada equipo y sus enfrentamientos de los últimos 24 meses.
 
+**Web:** https://alfredobrocalserrano.github.io/predictor-cs2/
+
 La web es estática: `docs/index.html` + `docs/data.json`. No necesita servidor ni backend.
 
 ## Cómo de bien acierta
