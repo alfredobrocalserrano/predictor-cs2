@@ -12,6 +12,8 @@ HLTV = os.environ.get("CS2_HLTV", "data/hltv")
 st = json.load(open("work/state.json"))
 model = json.load(open("work/model.json"))
 pl = json.load(open("work/players.json"))
+mk = json.load(open("work/markets.json"))
+mk["total"].pop("26.5", None)
 
 df = pd.read_csv(f"{RAW}/cs2_all_tiers_games.csv", low_memory=False)
 df["datetime"] = pd.to_datetime(df.datetime)
@@ -143,7 +145,8 @@ out = {
                          "n_series": model["test"]["n_series"], "pick_hit": round(model["test"]["pick_hit"], 3),
                          "kills_mae": round(pl["mae"]["kills_map"], 2)}},
     "model": {"w": model["w"], "b1": model["b1"], "b2": model["b2"], "a_cal": model["a_cal"]},
-    "pm": {k: pl[k] for k in ("pop", "gamma", "rounds_a", "rounds_b", "res_kills", "res_adr", "mae")},
+    "pm": {k: pl[k] for k in ("pop", "gamma", "rounds_a", "rounds_b", "res_kills", "res_adr", "mae", "sd_kills")},
+    "mk": mk,
     "teams": TEAMS, "events": events, "series": SER,
 }
 s = json.dumps(out, separators=(",", ":"), ensure_ascii=False)

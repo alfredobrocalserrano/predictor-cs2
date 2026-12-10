@@ -96,6 +96,8 @@ def main():
     kills_hat = (a.proj_kpr + gam["kpr"] * a.logit) * a.rounds
     print(f"  kills/map MAE={np.abs(a.kills - kills_hat).mean():.2f}  vs naive={np.abs(a.kills - pop['kpr'] * a.rounds).mean():.2f}")
     res_k = (a.kills - kills_hat).quantile([.1, .25, .75, .9]).round(2).to_dict()
+    sd_k = float((a.kills - kills_hat).std())
+    print(f"  kills residual sd per map: {sd_k:.2f}")
     aa = a.dropna(subset=["adr"]); res_adr = (aa.adr - (aa.proj_adr + gam["adr"] * aa.logit)).quantile([.1, .25, .75, .9]).round(2).to_dict()
     print("  kills residual quantiles:", res_k, "| adr:", res_adr)
 
@@ -107,7 +109,7 @@ def main():
     print("rounds ~ %.2f + %.2f*|p-0.5|" % (rr.intercept_, rr.coef_[0]))
 
     out = {"pop": pop, "gamma": gam, "res_kills": {str(k): v for k, v in res_k.items()}, "res_adr": {str(k): v for k, v in res_adr.items()},
-           "mae": {"kills_map": float(np.abs(a.kills - kills_hat).mean())}, "rounds_a": float(rr.intercept_), "rounds_b": float(rr.coef_[0]),
+           "mae": {"kills_map": float(np.abs(a.kills - kills_hat).mean())}, "sd_kills": sd_k, "rounds_a": float(rr.intercept_), "rounds_b": float(rr.coef_[0]),
            "players": {str(pid): {"nick": st["nick"], "team": st["team"], "n": st["n"], "last": st["last"].isoformat(),
                                   **{s: (min(st["n"], 1 / ALPHA) * st[s] + SHRINK * pop[s]) / (min(st["n"], 1 / ALPHA) + SHRINK) for s in STATS}}
                        for pid, st in state.items()}}

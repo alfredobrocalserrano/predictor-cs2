@@ -5,6 +5,7 @@ set -e
 cd "$(dirname "$0")"
 python3 pipeline/build_features.py
 python3 pipeline/series_model.py
+python3 pipeline/markets.py
 python3 pipeline/players.py
 python3 pipeline/export.py
 echo "Listo: docs/data.json actualizado"

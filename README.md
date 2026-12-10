@@ -7,6 +7,7 @@ Web que predice partidos profesionales de **Counter-Strike 2**. Eliges dos equip
 - Quién gana cada mapa del pool y qué mapas es más probable que se jueguen, simulando el veto.
 - Kills, ADR, KAST y K/D esperados de cada jugador, con su rango habitual.
 - Forma reciente de cada equipo y sus enfrentamientos de los últimos 24 meses.
+- **Mercados de apuestas**: ganador, hándicap y total de mapas, marcador exacto, ganador de cada mapa, hándicap y total de rondas, prórroga, kills de un jugador y quién hará más kills. Cada selección muestra su probabilidad y su cuota justa; si escribes la cuota de tu casa, calcula el valor esperado según el modelo.
 
 **Web:** https://alfredobrocalserrano.github.io/predictor-cs2/
 
@@ -25,7 +26,9 @@ Medido con partidos de mayo a diciembre de 2026 que el modelo no vio al entrenar
 - Los mapas que se acabaron jugando recibían de media un 44 % de probabilidad (el azar daría un 29 %).
 - Error medio en kills por mapa y jugador: ±3,5.
 
-CS2 tiene mucho ruido partido a partido. No es una herramienta para apostar.
+CS2 tiene mucho ruido partido a partido. En los mercados de rondas, el hándicap mejora algo a la media histórica y el total de rondas casi nada.
+
+**Si lo usas para apostar:** las casas suelen tener más información que el modelo (alineaciones de última hora, estado de los equipos) y sus cuotas llevan margen. Trátalo como una referencia, no como una garantía. Juego responsable, solo para mayores de 18: [jugarbien.es](https://www.jugarbien.es).
 
 ## Cómo funciona
 
@@ -41,8 +44,9 @@ CS2 tiene mucho ruido partido a partido. No es una herramienta para apostar.
 3. **`pipeline/players.py`**:
    - proyecta las estadísticas por ronda de cada jugador con una media móvil, acercada a la media general cuando tiene pocos mapas;
    - las ajusta según lo favorito que sea su equipo.
-4. **`pipeline/export.py`** genera `docs/data.json`, que usa la web.
-5. **`docs/index.html`** repite en JavaScript el mismo cálculo: modelo de mapa, 6.000 vetos simulados y proyección de jugadores.
+4. **`pipeline/markets.py`** ajusta, para un mapa, la probabilidad de ganar por 2 o más rondas (hasta 9) y la de superar cada total de rondas (incluida la prórroga), en función de la probabilidad de ganar el mapa.
+5. **`pipeline/export.py`** genera `docs/data.json`, que usa la web.
+6. **`docs/index.html`** repite en JavaScript el mismo cálculo: modelo de mapa, 6.000 vetos simulados, proyección de jugadores y mercados.
 
 `pipeline/train_map.py` compara variantes del modelo de mapa (solo Elo, Elo + alineación, completo).
 

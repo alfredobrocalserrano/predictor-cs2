@@ -152,6 +152,7 @@ def main():
                     n1=n_maps_team[t1], n2=n_maps_team[t2],
                     y=int(r.score1_game > r.score2_game),
                     rounds=int(r.score1_game + r.score2_game),
+                    rd=int(r.score1_game - r.score2_game),
                     adr_diff=pf1["adr"] - pf2["adr"],
                     kast_diff=pf1["kast"] - pf2["kast"],
                     kdpr_diff=pf1["kdpr"] - pf2["kdpr"],

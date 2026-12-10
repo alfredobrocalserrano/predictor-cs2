@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Predictor CS2</title>
-<meta name="claude:search" content="Predictor personal de partidos profesionales de Counter-Strike 2 con aspecto de web de esports. Eliges dos equipos y el formato Bo1, Bo3 o Bo5 y muestra la probabilidad de ganar la serie, cuántos mapas se jugarán, el marcador más probable, quién gana cada mapa con ilustraciones propias de cada mapa, estadísticas esperadas de cada jugador y el historial. Cabecera oscura tipo retransmisión con azul CT y naranja T.">
+<meta name="claude:search" content="Predictor personal de partidos profesionales de Counter-Strike 2 con aspecto de web de esports. Eliges dos equipos y el formato Bo1, Bo3 o Bo5 y muestra la probabilidad de ganar la serie, cuántos mapas se jugarán, el marcador más probable, quién gana cada mapa con ilustraciones propias, estadísticas esperadas de cada jugador, el historial y una tabla de mercados de apuestas con cuota justa y valor esperado frente a la cuota que escribas. Cabecera oscura tipo retransmisión con azul CT y naranja T.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -65,7 +65,7 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8fb
 </style>
 <header class="hero" id="resumen"><div class="wrap">
   <nav><a class="brand" href="#resumen"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#5b8dff" stroke-width="2.5"/><path d="M13 1v7M13 18v7M1 13h7M18 13h7" stroke="#ff9a36" stroke-width="2.5" stroke-linecap="round"/></svg>Predictor CS2</a>
-    <div class="lk"><a href="#comparativa">Comparativa</a><a href="#mapas">Mapas</a><a href="#jugadores">Jugadores</a><a href="#historial">Historial</a><a href="#metodo">Método</a></div>
+    <div class="lk"><a href="#comparativa">Comparativa</a><a href="#mercados">Mercados</a><a href="#mapas">Mapas</a><a href="#jugadores">Jugadores</a><a href="#historial">Historial</a><a href="#metodo">Método</a></div>
     <span class="mut" id="note" style="font-size:14px">Cargando datos…</span></nav>
   <div class="ctl">
     <div><label for="ta">Equipo A</label><select id="ta"></select></div>
@@ -91,6 +91,39 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8fb
 </div></section>
 
 <style>
+.mk-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+@media(max-width:760px){.mk-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mc2{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.mc2 b{font:700 32px/1 "Barlow Condensed",sans-serif}.mc2 .q{font-size:13px;color:var(--mut)}.mc2 .t{font-weight:600;font-size:15px}
+.mg{columns:2 440px;column-gap:16px}
+.mp{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;break-inside:avoid;margin-bottom:16px;display:inline-block;width:100%}
+.mp h3{font-size:22px;margin-bottom:4px}.mp .note{font-size:13px;color:var(--mut);margin:0 0 8px}
+table.mk{width:100%;border-collapse:collapse;font-size:15px}
+table.mk th{font-weight:500;color:var(--mut);font-size:12px;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.mk td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.mk th:first-child,table.mk td:first-child{text-align:left;padding-left:0}table.mk td:first-child{white-space:normal}
+input.odd,.kc input,.kc select{height:40px;font:inherit;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input.odd{width:4.8em;text-align:right}
+.pos{color:light-dark(#0f7a3a,#6fe0a0);font-weight:700}.neg{color:var(--mut)}
+.rs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px}
+.rs button{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.rs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rs select{height:36px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px}
+.kc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}.kc>div:first-child{grid-column:span 2}.kc label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}.kc input,.kc select{width:100%}
+.kout{background:var(--pan);border-radius:8px;padding:10px 12px;font-size:15px}
+.warn{font-size:14px;color:var(--mut);margin:18px 0 0;max-width:90ch}
+.sn{display:none}
+@media(max-width:600px){.ln{display:none}.sn{display:inline}table.mk{font-size:14px}table.mk th,table.mk td{padding:5px 4px}input.odd{width:4.2em}}
+</style>
+<section class="band" id="mercados" style="background:var(--pan)"><div class="wrap">
+  <h2>Mercados: lo que es más probable que pase</h2>
+  <p class="sub">Probabilidad del modelo y su cuota justa, es decir, la que no daría ganancia ni pérdida a largo plazo si el modelo acertara. Escribe la cuota de tu casa en «Tu cuota» y verás el valor esperado según el modelo. Las cuotas que escribas se guardan solo en tu navegador.</p>
+  <div class="mk-top" id="mktop"></div>
+  <div class="mg" id="mkg"></div>
+  <p class="warn">Las casas suelen tener más información que el modelo (alineaciones de última hora, estado de los equipos) y sus cuotas llevan margen. En partidos que el modelo no había visto, su favorito ganó el 62 % de las series. Úsalo como una opinión más, no como garantía. Juego responsable: solo mayores de 18 años. Más información en jugarbien.es.</p>
+</div></section>
+
+<style>
 .maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .mc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .art{position:relative;aspect-ratio:16/7;background:var(--pan)}.art svg{position:absolute;inset:0;width:100%;height:100%}
@@ -108,7 +141,7 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8fb
 .lgb{display:inline-flex;width:44px;height:9px;border-radius:5px;overflow:hidden;background:var(--b);vertical-align:middle;margin-right:4px}.lgb i{width:45%;background:var(--a)}
 .lgb.thin{height:5px;background:var(--line)}.lgb.thin i{width:30%}.lgb.thin i+i{background:var(--b)}.lgb.thin i+i+i{background:var(--mut)}
 </style>
-<section class="band" id="mapas" style="background:var(--pan)"><div class="wrap">
+<section class="band" id="mapas"><div class="wrap">
   <h2>Mapas</h2><p class="sub" id="mapsub"></p>
   <div class="maps" id="maps"></div>
 </div></section>
@@ -123,7 +156,7 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8fb
 .ks{text-align:right}.ks b{font:700 28px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.ks div{font-size:12px;color:var(--mut)}
 .ps{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}.ps b{color:var(--ink);font-weight:600}
 </style>
-<section class="band" id="jugadores"><div class="wrap">
+<section class="band" id="jugadores" style="background:var(--pan)"><div class="wrap">
   <h2>Jugadores</h2><p class="sub">Kills esperadas por mapa (el número grande) y su rango habitual: la mitad de los mapas cae dentro de ese rango. Las demás cifras son la media esperada del partido, ponderada por la probabilidad de cada mapa.</p>
   <div class="pl" id="players"></div>
 </div></section>
@@ -137,7 +170,7 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8fb
 .tag{font:700 16px "Barlow Condensed",sans-serif;padding:2px 8px;border-radius:5px;white-space:nowrap;text-align:center;min-width:3.2em}
 .W{background:light-dark(#dcf3e4,#153523);color:light-dark(#0f6630,#7ee0a0)}.L{background:light-dark(#fbe2e2,#3d1919);color:light-dark(#a11d1d,#ff9a9a)}
 </style>
-<section class="band" id="historial" style="background:var(--pan)"><div class="wrap">
+<section class="band" id="historial"><div class="wrap">
   <h2>Historial</h2><p class="sub">Últimas series de cada equipo y todos sus enfrentamientos de los últimos 24 meses.</p>
   <div class="hx" id="hist"></div>
 </div></section>
@@ -149,7 +182,7 @@ select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8fb
 details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center}
 .how{columns:2 340px;column-gap:36px;font-size:15px}.how p{margin:0 0 12px;break-inside:avoid}
 </style>
-<section class="band" id="metodo"><div class="wrap">
+<section class="band" id="metodo" style="background:var(--pan)"><div class="wrap">
   <h2>¿Cuánto acierta?</h2><p class="sub">Medido con partidos de mayo a diciembre de 2026 que el modelo no había visto al entrenar.</p>
   <div class="rel" id="rel"></div>
   <details><summary>Cómo funciona, de dónde salen los datos y qué no sabe</summary><div class="how" id="how"></div></details>
@@ -235,7 +268,8 @@ function simulate(A, B, bo, N = 6000) {
   const UA = P.map((p, j) => b1 * logit(p) + b2 * Math.log(sa[j])), UB = P.map((p, j) => -b1 * logit(p) + b2 * Math.log(sb[j]));
   const R = rng(hash(A.name + '|' + B.name + '|' + bo)), g = () => -Math.log(-Math.log(R()));
   const out = {win: 0, score: {}, played: new Array(k).fill(0), pickA: new Array(k).fill(0), pickB: new Array(k).fill(0), dec: new Array(k).fill(0)};
-  const need = (bo + 1) / 2;
+  const need = (bo + 1) / 2, NP = bo === 1 ? 1 : bo, zk = () => new Array(k).fill(0);
+  out.pos = Array.from({length: NP}, zk); out.posW = Array.from({length: NP}, zk); out.posPl = new Array(NP).fill(0); out.posWin = new Array(NP).fill(0);
   for (let n = 0; n < N; n++) {
     const av = new Array(k).fill(true), aFirst = R() < .5, order = [];
     for (const [actor, act] of SEQ[bo]) {
@@ -248,10 +282,12 @@ function simulate(A, B, bo, N = 6000) {
     const d = av.indexOf(true); out.dec[d]++;
     const ord = bo === 1 ? [d] : order.concat(d);
     const r = play(ord.map(j => P[j]), need);
-    out.win += r.win; ord.forEach((j, i) => out.played[j] += r.played[i]);
+    out.win += r.win; ord.forEach((j, i) => { out.played[j] += r.played[i]; out.pos[i][j]++; out.posW[i][j] += r.played[i]; out.posPl[i] += r.played[i]; out.posWin[i] += r.played[i] * P[j]; });
     for (const s in r.score) out.score[s] = (out.score[s] || 0) + r.score[s];
   }
   for (const key of ['played','pickA','pickB','dec']) out[key] = out[key].map(x => x / N);
+  out.pos = out.pos.map(a => a.map(x => x / N)); out.posWin = out.posWin.map((x, i) => out.posPl[i] ? x / out.posPl[i] : 0);
+  out.posW = out.posW.map(a => { const s = a.reduce((x, y) => x + y, 0) || 1; return a.map(x => x / s); }); out.posPl = out.posPl.map(x => x / N);
   const raw = out.win / N; out.pA = sig(a_cal * logit(raw));
   const sA = Object.entries(out.score).filter(([s]) => +s.split('-')[0] === need).reduce((x, [, v]) => x + v, 0);
   for (const s in out.score) { const v = out.score[s] / N, aw = +s.split('-')[0] === need; out.score[s] = aw ? v * out.pA / (sA / N) : v * (1 - out.pA) / (1 - sA / N); }
@@ -281,8 +317,9 @@ function results(list, me) {
   }).join('') || '<li class="mut">Sin series registradas</li>';
 }
 function render() {
-  if (st.a === st.b) { $('#face').innerHTML = '<p class="verdict" style="margin-top:28px">Elige dos equipos distintos.</p>'; $('#ins').innerHTML = ''; return; }
+  if (st.a === st.b) { LAST = null; $('#mkg').innerHTML = ''; $('#mktop').innerHTML = ''; $('#face').innerHTML = '<p class="verdict" style="margin-top:28px">Elige dos equipos distintos.</p>'; $('#ins').innerHTML = ''; return; }
   const A = T[BY[st.a]], B = T[BY[st.b]], bo = st.bo, sim = simulate(A, B, bo), pA = sim.pA, ca = colA(), cb = colB();
+  LAST = {A, B, bo, sim};
   try { localStorage.setItem('cs2pred', JSON.stringify(st)); } catch (e) {}
   const fav = pA >= .5 ? A : B, pf = Math.max(pA, 1 - pA), fc = pA >= .5 ? 'ca' : 'cb';
   const verdict = pf < .55 ? 'Partido muy igualado' : `<b class="${fc}">${esc(fav.name)}</b> es ${pf < .62 ? 'ligero favorito' : pf < .72 ? 'favorito' : 'claro favorito'}`;
@@ -358,7 +395,111 @@ function render() {
   $('#hist').innerHTML = `<div><div class="th">${crest(A.name, ca, '')}<h3>${esc(A.name)}</h3></div><ul class="ls">${results(mine(A.name), A.name)}</ul></div>
     <div><div class="th"><h3>Enfrentamientos: <span class="ca">${wa}</span>–<span class="cb">${h2h.length - wa}</span></h3></div><ul class="ls">${hh || '<li class="mut">No se han enfrentado en los últimos 24 meses</li>'}</ul></div>
     <div><div class="th">${crest(B.name, cb, '')}<h3>${esc(B.name)}</h3></div><ul class="ls">${results(mine(B.name), B.name)}</ul></div>`;
+  renderMarkets();
 }
+
+/* ---------- betting markets ---------- */
+let ODDS = {}, LAST = null, SEL = [], CUR = {key: ''};
+try { ODDS = JSON.parse(localStorage.getItem('cs2odds') || '{}'); } catch (e) {}
+const saveOdds = () => { try { localStorage.setItem('cs2odds', JSON.stringify(ODDS)); } catch (e) {} };
+const Phi = x => { const t = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
+const fair = p => p > .001 ? nf(1 / p, 2) : '—';
+const num = s => parseFloat(String(s).replace(',', '.'));
+const plain = s => s.replace(/<span class="sn">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '');
+function valCell(p, o) { if (!(o > 1)) return '<span class="mut">—</span>'; const ev = p * o - 1; return `<span class="${ev > 0 ? 'pos' : 'neg'}">${ev > 0 ? '+' : ''}${nf(100 * ev, 1)} %</span>`; }
+function row(id, label, p, ctx = '') {
+  SEL.push({label: (ctx ? ctx + ': ' : '') + label, p});
+  const o = ODDS[CUR.key + id];
+  return `<tr><td>${label}</td><td><b>${pc(p)}</b></td><td>${fair(p)}</td><td><input class="odd" inputmode="decimal" autocomplete="off" aria-label="Cuota de tu casa para ${esc(plain((ctx ? ctx + ' ' : '') + label))}" data-id="${id}" data-p="${p}" value="${o ? nf(o, 2) : ''}" placeholder="—"></td><td class="val">${valCell(p, o)}</td></tr>`;
+}
+const tbl = r => `<div class="scroll"><table class="mk"><thead><tr><th>Selección</th><th>Prob.</th><th>Cuota justa</th><th>Tu cuota</th><th>Valor</th></tr></thead><tbody>${r}</tbody></table></div>`;
+function kpm(p, P, side) { const g = D.pm.gamma, ra = D.pm.rounds_a, rb = D.pm.rounds_b; return P.map(pm => { const lg = side * logit(pm); return (p.kpr + g.kpr * lg) * (ra + rb * Math.abs(pm - .5)); }); }
+function renderMarkets() {
+  if (!LAST) return;
+  const {A, B, bo, sim} = LAST, nmz = t => `<span class="ln">${esc(t.name)}</span><span class="sn">${esc(short(t.name))}</span>`, sA = `<span class="ca">${nmz(A)}</span>`, sB = `<span class="cb">${nmz(B)}</span>`, sc = sim.score, need = (bo + 1) / 2;
+  SEL = []; CUR.key = `${A.name}|${B.name}|${bo}|`;
+  const P = (a, b) => sc[a + '-' + b] || 0, panels = [];
+  // series winner, handicap, totals, exact score
+  let r = row('ml-A', `Gana ${sA}`, sim.pA) + row('ml-B', `Gana ${sB}`, 1 - sim.pA);
+  panels.push(`<div class="mp"><h3>Ganador del partido</h3>${tbl(r)}</div>`);
+  if (bo > 1) {
+    const hc = [];
+    if (bo === 3) hc.push(['1.5', P(2, 0), P(0, 2)]);
+    else hc.push(['1.5', P(3, 0) + P(3, 1), P(0, 3) + P(1, 3)], ['2.5', P(3, 0), P(0, 3)]);
+    r = hc.map(([h, a, b]) => { const l = h.replace('.', ','); return row(`hm-A-m${h}`, `${sA} −${l} mapas`, a) + row(`hm-B-p${h}`, `${sB} +${l} mapas`, 1 - a) + row(`hm-B-m${h}`, `${sB} −${l} mapas`, b) + row(`hm-A-p${h}`, `${sA} +${l} mapas`, 1 - b); }).join('');
+    panels.push(`<div class="mp"><h3>Hándicap de mapas</h3><p class="note">−1,5: gana ${bo === 3 ? '2-0' : '3-0 o 3-1'}. +1,5: no pierde ${bo === 3 ? '0-2' : '0-3 ni 1-3'}.</p>${tbl(r)}</div>`);
+    const nm = {}; for (const s in sc) { const [x, y] = s.split('-').map(Number); nm[x + y] = (nm[x + y] || 0) + sc[s]; }
+    r = (bo === 3 ? ['2.5'] : ['3.5', '4.5']).map(L => { const ov = Object.keys(nm).filter(n => +n > +L).reduce((x, n) => x + nm[n], 0), l = L.replace('.', ','); return row(`tm-o${L}`, `Más de ${l} mapas`, ov) + row(`tm-u${L}`, `Menos de ${l} mapas`, 1 - ov); }).join('');
+    panels.push(`<div class="mp"><h3>Total de mapas</h3>${tbl(r)}</div>`);
+    r = Object.entries(sc).sort((x, y) => y[1] - x[1]).map(([s, v]) => { const [a, b] = s.split('-').map(Number); return row(`cs-${s}`, a > b ? `${sA} ${a}-${b}` : `${sB} ${b}-${a}`, v); }).join('');
+    panels.push(`<div class="mp"><h3>Marcador exacto</h3>${tbl(r)}</div>`);
+    r = sim.posWin.map((w, i) => { const lab = `Mapa ${i + 1}` + (i >= need ? ' (si se juega)' : ''); return row(`mw${i}-A`, `${lab}: gana ${sA}`, w) + row(`mw${i}-B`, `${lab}: gana ${sB}`, 1 - w); }).join('');
+    panels.push(`<div class="mp"><h3>Ganador de cada mapa</h3><p class="note">Antes del veto, mezclando los mapas que pueden salir en cada posición.</p>${tbl(r)}</div>`);
+  }
+  // rounds on a map
+  const NP = sim.pos.length, rsel = st.rmap && (st.rmap.startsWith('pos') ? +st.rmap.slice(3) < NP : POOL.includes(st.rmap)) ? st.rmap : 'pos0';
+  const w = rsel.startsWith('pos') ? sim.posW[+rsel.slice(3)] : POOL.map(m => m === rsel ? 1 : 0);
+  const ctx = rsel.startsWith('pos') ? (bo === 1 ? 'Mapa' : `Mapa ${+rsel.slice(3) + 1}`) : rsel;
+  const M = D.mk, sg = (c, x) => sig(c[0] + c[1] * x), ex = f => sim.P.reduce((s, p, j) => s + w[j] * f(p), 0);
+  const pm = ex(p => p);
+  r = row(`r${rsel}-wA`, `Gana el mapa ${sA}`, pm, ctx) + row(`r${rsel}-wB`, `Gana el mapa ${sB}`, 1 - pm, ctx);
+  for (const [t, s, n] of [[sA, 1, 'A'], [sB, -1, 'B']]) {
+    r += row(`r${rsel}-h${n}m`, `${t} −3,5 rondas`, ex(p => sg(M.margin['4'], s * logit(p))), ctx);
+    r += row(`r${rsel}-h${n}p`, `${t} +3,5 rondas`, 1 - ex(p => sg(M.margin['4'], -s * logit(p))), ctx);
+  }
+  for (const L of ['20.5', '21.5', '22.5']) { const po = ex(p => sg(M.total[L], Math.abs(logit(p)))), l = L.replace('.', ','); r += row(`r${rsel}-o${L}`, `Más de ${l} rondas`, po, ctx) + row(`r${rsel}-u${L}`, `Menos de ${l} rondas`, 1 - po, ctx); }
+  const ot = ex(p => sg(M.total['24.5'], Math.abs(logit(p))));
+  r += row(`r${rsel}-ot`, 'Hay prórroga', ot, ctx) + row(`r${rsel}-no`, 'No hay prórroga', 1 - ot, ctx);
+  const posBtns = Array.from({length: NP}, (_, i) => `<button data-rpos="pos${i}" aria-pressed="${rsel === 'pos' + i}">${bo === 1 ? 'Mapa del partido' : 'Mapa ' + (i + 1)}</button>`).join('');
+  const mapOpts = `<option value="">Mapa concreto…</option>` + POOL.map(m => `<option value="${esc(m)}"${m === rsel ? ' selected' : ''}>${esc(m)}</option>`).join('');
+  panels.push(`<div class="mp"><h3>Rondas en un mapa</h3><p class="note">Antes del veto elige la posición; cuando se sepan los mapas, elige el mapa concreto. El total de rondas apenas depende de quién sea favorito: es casi la media histórica.</p><div class="rs">${posBtns}<select id="rsel" aria-label="Elegir un mapa concreto">${mapOpts}</select></div>${tbl(r)}</div>`);
+  // players
+  const pls = [[A, 1, 'A'], [B, -1, 'B']].flatMap(([t, s, n]) => t.players.map((p, i) => ({p, s, n, i, t})));
+  const sd = D.pm.sd_kills, R = rng(hash(CUR.key + 'tf')), gs = () => Math.sqrt(-2 * Math.log(R())) * Math.cos(6.283185307 * R());
+  const tot = pls.map(o => sim.played.reduce((x, wj, j) => x + wj * kpm(o.p, sim.P, o.s)[j], 0)), tsd = sd * Math.sqrt(sim.expMaps), wins = new Array(pls.length).fill(0);
+  for (let n = 0; n < 4000; n++) { let bi = 0, bv = -1e9; tot.forEach((m, i) => { const v = m + tsd * gs(); if (v > bv) { bv = v; bi = i; } }); wins[bi]++; }
+  const tf = pls.map((o, i) => [o, wins[i] / 4000]).sort((x, y) => y[1] - x[1]);
+  r = tf.map(([o, p]) => row(`tf-${o.n}${o.i}`, `<span class="c${o.n === 'A' ? 'a' : 'b'}">${esc(o.p.nick)}</span>`, p)).join('');
+  const scopes = bo === 1 ? [['m1', 'El mapa']] : [['m12', 'Mapas 1 y 2'], ['m1', 'Mapa 1'], ['ser', 'Toda la serie']];
+  panels.push(`<div class="mp" id="kcalc"><h3>Kills de un jugador</h3><p class="note">Pon la línea de tu casa y sus cuotas de «más» y «menos».</p>
+    <div class="kc"><div><label for="kp">Jugador</label><select id="kp">${pls.map(o => `<option value="${o.n}|${o.i}">${esc(o.p.nick)} (${esc(short(o.t.name))})</option>`).join('')}</select></div>
+    <div><label for="ks">Ámbito</label><select id="ks">${scopes.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+    <div><label for="kl">Línea</label><input id="kl" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="ko">Cuota «más»</label><input id="ko" inputmode="decimal" autocomplete="off" placeholder="—"></div>
+    <div><label for="ku">Cuota «menos»</label><input id="ku" inputmode="decimal" autocomplete="off" placeholder="—"></div></div>
+    <div class="kout" id="kout"></div>
+    <h3 style="font-size:20px;margin:16px 0 4px">Más kills de la serie</h3><p class="note">Aproximado: simula el total de kills de cada jugador con su error típico.</p>${tbl(r)}</div>`);
+  $('#mkg').innerHTML = panels.join('');
+  kcalc(true);
+  // most likely outcomes
+  const top = SEL.filter(s => s.p > .5 && s.p < .97).sort((x, y) => y.p - x.p).slice(0, 6);
+  $('#mktop').innerHTML = top.map(s => `<div class="mc2"><b>${pc(s.p)}</b><span class="t">${s.label}</span><span class="q">Cuota justa ${fair(s.p)}</span></div>`).join('');
+}
+function kcalc(reset) {
+  if (!LAST || !$('#kp')) return;
+  const {A, B, sim} = LAST, [n, i] = $('#kp').value.split('|'), side = n === 'A' ? 1 : -1, p = (side > 0 ? A : B).players[+i];
+  const k = kpm(p, sim.P, side), sc = $('#ks').value, s = D.pm.sd_kills;
+  let mean, m;
+  if (sc === 'm12') { mean = [0, 1].reduce((x, q) => x + sim.pos[q].reduce((y, w, j) => y + w * k[j], 0), 0); m = 2; }
+  else if (sc === 'm1') { mean = sim.pos[0].reduce((y, w, j) => y + w * k[j], 0); m = 1; }
+  else { mean = sim.played.reduce((y, w, j) => y + w * k[j], 0); m = sim.expMaps; }
+  const sd = s * Math.sqrt(m), def = Math.floor(mean) + .5;
+  if (reset) $('#kl').value = '';
+  $('#kl').placeholder = nf(def, 1);
+  const L = num($('#kl').value) > 0 ? num($('#kl').value) : def, pO = 1 - Phi((L - mean) / sd), oo = num($('#ko').value), ou = num($('#ku').value);
+  $('#kout').innerHTML = `Esperado: <b>${nf(mean)}</b> kills (habitual ${Math.max(0, Math.round(mean - .674 * sd))}–${Math.round(mean + .674 * sd)}).<br>
+    Más de ${nf(L, 1)}: <b>${pc(pO)}</b> · justa ${fair(pO)} · valor ${valCell(pO, oo)}<br>Menos de ${nf(L, 1)}: <b>${pc(1 - pO)}</b> · justa ${fair(1 - pO)} · valor ${valCell(1 - pO, ou)}`;
+}
+$('#mercados').addEventListener('input', e => {
+  const t = e.target;
+  if (t.classList.contains('odd')) { const o = num(t.value), key = CUR.key + t.dataset.id; if (o > 1) ODDS[key] = o; else delete ODDS[key]; saveOdds(); t.closest('tr').querySelector('.val').innerHTML = valCell(+t.dataset.p, o); }
+  else if (t.closest('#kcalc')) kcalc(false);
+});
+$('#mercados').addEventListener('change', e => {
+  if (e.target.id === 'rsel' && e.target.value) { st.rmap = e.target.value; renderMarkets(); }
+  else if (e.target.id === 'kp' || e.target.id === 'ks') kcalc(true);
+});
+$('#mercados').addEventListener('click', e => { const b = e.target.closest('[data-rpos]'); if (b) { st.rmap = b.dataset.rpos; renderMarkets(); } });
 function fill() {
   const opts = T.map((t, i) => `<option value="${esc(t.name)}">${i + 1}. ${esc(t.name)}</option>`).join('');
   $('#ta').innerHTML = opts; $('#tb').innerHTML = opts;
@@ -378,7 +519,8 @@ async function load() {
   <p><b>Quién gana cada mapa.</b> Regresión logística con la diferencia de Elo del equipo (ajustado por margen de rondas), el Elo medio de los cinco jugadores de la última alineación, el Elo de cada equipo en ese mapa, la forma reciente y la experiencia en el mapa. AUC ${c(M.map_auc)} en la prueba (${c(M.map_auc_t1)} en tier 1).</p>
   <p><b>Veto, mapas y serie.</b> Se simulan 6.000 vetos: cada equipo banea y elige según su probabilidad de ganar el mapa y lo a menudo que lo juega, y quién empieza el veto se sortea. Combinando los mapas de cada veto salen la probabilidad de la serie, el marcador y el número de mapas. La probabilidad final se calibra con datos anteriores al periodo de prueba. AUC por serie ${c(M.series_auc)} (${c(M.series_auc_t1)} en tier 1).</p>
   <p><b>Jugadores.</b> Media móvil de kills, muertes, ADR y KAST por ronda, acercada a la media general si un jugador tiene pocos mapas y ajustada según lo favorito que sea su equipo en cada mapa. Un mapa desequilibrado tiene menos rondas y, por tanto, menos kills.</p>
-  <p><b>Lo que no sabe.</b> Suplentes de última hora (usa la última alineación conocida), si es LAN u online, quién tiene la elección del veto y cambios de parche o de pool posteriores a los datos. Si falta un dato de HLTV aparece «–». Los escudos, avatares e ilustraciones de mapas son originales: no son logos oficiales, fotos ni imágenes del juego. No es una herramienta para apostar: con estos márgenes de error no sirve para eso.</p>`;
+  <p><b>Lo que no sabe.</b> Suplentes de última hora (usa la última alineación conocida), si es LAN u online, quién tiene la elección del veto y cambios de parche o de pool posteriores a los datos. Si falta un dato de HLTV aparece «–». Los escudos, avatares e ilustraciones de mapas son originales: no son logos oficiales, fotos ni imágenes del juego. Si lo usas para apostar, recuerda que las casas suelen tener más información y aplican margen: el modelo es una referencia, no una garantía.</p>
+  <p><b>Mercados.</b> Hándicap y total de mapas, marcador y ganador de cada mapa salen de la simulación de vetos. El hándicap de rondas y el total de rondas salen de regresiones logísticas sobre la probabilidad de ganar el mapa, entrenadas antes del periodo de prueba. En la prueba, el hándicap mejora algo a la media histórica y el total de rondas casi nada. Las kills usan un error típico de ±${nf(D.pm.sd_kills)} por mapa con una distribución normal.</p>`;
   fill(); render();
 }
 $('#ta').addEventListener('change', e => { st.a = e.target.value; render(); });
